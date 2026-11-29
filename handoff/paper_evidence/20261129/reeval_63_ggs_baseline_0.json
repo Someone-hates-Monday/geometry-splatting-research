@@ -1,0 +1,25 @@
+{
+  "mean_d2s": 1.2443827256095779,
+  "mean_s2d": 0.36925288646940924,
+  "overall": 0.8068178060394935,
+  "eval_seed": 0,
+  "scan": 63,
+  "method": "ggs_baseline",
+  "sha256": "410fb1f9f71043c246e3cd2d1f94a71a4c2b094eb467dd937a0ff327daad9fa1",
+  "command": [
+    "/home/someone/miniconda3/envs/uggs/bin/python",
+    "dtu_eval/eval.py",
+    "--data",
+    "output_compare/ggs_baseline/scan63/recon_aligned.ply",
+    "--mode",
+    "mesh",
+    "--scan",
+    "63",
+    "--seed",
+    "0",
+    "--dataset_dir",
+    "/mnt/c/Users/Someone/Desktop/SuGaR-main/unified_geometry_gs/dtu_eval/Offical_DTU_Dataset",
+    "--vis_out_dir",
+    "/tmp/tmp4y0dij05"
+  ]
+}

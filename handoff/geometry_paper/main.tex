@@ -1,0 +1,152 @@
+\documentclass[UTF8,fontset=windows,zihao=-4]{ctexart}
+\usepackage[a4paper,left=2.5cm,right=2.5cm,top=2.54cm,bottom=2.54cm]{geometry}
+\usepackage{amsmath,amssymb,graphicx,booktabs,caption,xcolor,hyperref,setspace,tabularx,placeins}
+\setCJKfamilyfont{zhfs}[AutoFakeBold=2]{FangSong}
+\hypersetup{colorlinks=true,urlcolor=teal,linkcolor=black}
+\ctexset{section/format=\raggedright\fangsong\bfseries\zihao{4},subsection/format=\raggedright\fangsong\bfseries\zihao{4}}
+\captionsetup{font=small}
+\graphicspath{{images/}}
+\newcommand{\panel}[3]{\begin{figure}[htbp]\centering\includegraphics[width=#1\linewidth]{#2}\caption{#3}\end{figure}}
+\title{基于三维高斯泼溅的多视图重建几何优化研究\\[3pt]\large 从多视角监督到深度融合的配对实验}
+\author{刘宇新\quad 朱正泽\quad 孙浩成\quad 黄宜恒}
+\date{}
+\begin{document}
+\input{report_forms}
+\begin{center}{\songti\zihao{-2}\bfseries 基于三维高斯泼溅的多视图重建几何优化研究}\par\medskip
+刘宇新\quad 朱正泽\quad 孙浩成\quad 黄宜恒\end{center}
+\fangsong\onehalfspacing
+\begin{abstract}
+从多视图照片恢复网格时，重建点可以更接近真实表面，同时漏掉物体的一部分。本文以此为评价起点，分别检验训练时的几何监督与提取时的深度融合。在三个 DTU 试点中，联合约束不透明度及其与深度的边界，较单项约束取得更大的平均误差降幅；固定关闭深度法向损失的模型后，仅将融合截断带从八个体素缩至四个，三个场景的总体误差均下降。最终采用保留单近邻多视角监督、关闭深度法向项和四体素截断的配置。在可配对的十一个场景中，十个场景改善，双向距离均值平均下降 0.029565 mm。进一步把训练可信带用于融合时，三个场景均出现重建到真值距离下降、真值到重建距离上升，整体收益消失。结果表明，几何优化既要控制深度观测偏离表面的程度，也要保留足够的观测来覆盖真实表面。
+\end{abstract}
+\noindent\textbf{关键词}\quad 三维高斯泼溅；表面重建；多视角一致性；截断符号距离场；DTU
+
+\par\medskip\noindent\textbf{Abstract}\quad We separate the effects of multi-view supervision and depth fusion on mesh accuracy and completeness. With fixed Gaussian models, narrowing the TSDF truncation band from eight voxels to four reduced the overall surface error in all three pilot scenes. Across eleven historical DTU pairs, the selected configuration improved ten scenes and reduced the scene-averaged error by 0.029565 mm. Filtering depth more aggressively improved reconstruction-to-reference distances in all three frozen-model tests but worsened the reverse distances. These comparisons motivate using different acceptance criteria for training observations and for surface fusion.
+\par\noindent\textbf{Keywords}\quad Gaussian splatting; surface reconstruction; depth fusion; geometric evaluation
+\section{问题与评价}
+给定具有内外参的多视角照片，目标是恢复带顶点颜色的三角形网格。照片中的颜色由一条射线上多个高斯共同贡献；若把相近颜色放在略有偏差的深度上，仍有可能拟合图像。因此训练视角的清晰程度不足以决定最终表面的位置。Kerbl 等将各向异性高斯投影到像平面，以透明度合成实现高效渲染\cite{gs}。立项阶段团队复现了 3DGS 和 SuGaR；后者以表面对齐的高斯提取可编辑网格\cite{sugar}。从可渲染表示走向可评价的几何，有两条直接相关的路线：2DGS 将基元约束在局部平面上，使射线与表面的交点更明确\cite{twod}；GGGS 从随机实体出发定义深度，提供本文使用的渲染基础\cite{gggs}。PGSR 则以多视角重投影和局部图像块匹配约束几何\cite{pgsr}。这些工作启发了一个可分步检验的问题：当训练信号更集中于表面时，融合阶段是否也应更严格地删除深度？
+
+Curless 和 Levoy 通过累积多个视角的符号距离重建零等值面\cite{vol}。这一机制提供了隔离训练影响的办法：冻结同一模型，在相同深度上改变截断范围，再按 DTU 对准确性与完整性的双向评价思路比较网格\cite{dtu}。本文检验的是既有方法中训练和融合设置的组合，历史对照采用项目封存的原始结果\cite{archive}。
+
+设 $R$ 为重建网格采样点，$S$ 为参考点云。记 $d(x,Y)=\min_{y\in Y}\|x-y\|_2$，则评价量可写为
+\begin{equation}
+ D_{r\to s}=\langle d(r,S)\rangle_{r},\quad
+ D_{s\to r}=\langle d(s,R)\rangle_{s},\quad
+ E=(D_{r\to s}+D_{s\to r})/2 .
+\end{equation}
+尖括号表示按 DTU 评价程序对相应方向有效点取平均，包含观测区域、地面和距离筛选。三项分别对应 d2s、s2d、overall，单位均为 mm。若删除一段离群表面，留下的重建点可能更准确，但该处真值到最近重建点的距离也可能增加（图~\ref{fig:dist}）。下文统一以候选减对照报告差值。
+\begin{figure}[htbp]\centering\includegraphics[width=.94\linewidth]{distances}\caption{二维剖面示意。箭头从被评价的点指向另一集合的最近表面；示意线段不代表某个 DTU 场景。}\label{fig:dist}\end{figure}
+
+\paragraph{删点何时会使两个指标反向变化？}
+考虑固定参考集合 $S$ 和固定评价区域，把重建点拆成保留集 $K$ 和删去集 $B$，$R=K\mathbin{\dot\cup}B$，两者均非空。记 $\bar d_K,\bar d_B$ 为各集合到 $S$ 的平均距离。由加权平均可得
+\[
+ D_{K\to S}-D_{R\to S}
+ =\frac{|B|}{|R|}(\bar d_K-\bar d_B).
+\]
+若删掉的点比保留点偏得更远，则精度方向的均值下降。另一方面，对任一 $s\in S$，有 $d(s,K)\ge d(s,R)$，因为最近邻搜索的候选集变小。删去某点同时移除了附近真值点唯一最近的支撑时，该真值点的反向距离严格增加。这一推论解释了图~\ref{fig:dist} 的箭头。实际 TSDF 会重建零等值面，DTU 还会重新采样并筛点，因此真实变化的方向与幅度均由实验判定。
+
+\section{从训练约束到融合配方}
+\panel{1}{pipeline}{从相机观测到网格评价的计算流程。输入为 DTU scan83 照片，其余图元示意高斯、深度、距离场和网格的表示方式。下方两处分支分别对应训练消融和融合筛选实验。}
+\subsection{先检验深度断层与不透明度边界是否一致}
+物体轮廓附近，深度会跳变，射线累积不透明度 $a$ 也可能改变。这给出两个可分开检验的假设：抑制模糊占据有助于定位轮廓；使深度边缘和占据边缘相互约束还有额外收益。对渲染的不透明度和中值深度 $D$，M1 探索分支定义
+\begin{align}
+ L_o&=\langle -a\log a-(1-a)\log(1-a)\rangle+0.05\langle a\rangle,\\
+ L_b&=\tfrac12\sum_{k\in\{x,y\}}
+ \left\langle\left|\,|\nabla_k\widetilde D|-|\nabla_k a|\,\right|\right\rangle_{V_k}.
+\end{align}
+$a$ 在取对数前截到开区间内部。$\widetilde D$ 由当幅有效前景的最小、最大深度归一化，$V_k$ 要求相邻两像素均满足前景不透明度与正深度条件。以原损失为起点，依次比较增加 $0.02L_o$、$0.06L_b$、两项联合、联合再加 $0.04$ 倍遮挡排序项。物体内部的遮挡边缘未必有不透明度变化，因此这种边界对应关系需要实验检验。
+
+\subsection{再把训练目标与表面提取拆开}
+深度法向由局部深度差分得到，跨越遮挡边界的邻域可能混入不同表面。我们以关闭该项作为对照干预，保留来自邻视角的重投影及局部图像块监督；随后冻结模型，只改变深度融合的截断距离。这样可以判断已经生成的深度图能否提取出更准确的网格。十一场景采用的最终训练目标为
+\begin{align}
+ L_{\mathrm{rgb}}&=0.8\|\widehat I-I\|_{1,\mathrm{mean}}+0.2(1-\mathrm{SSIM}(\widehat I,I)),\\
+ L_{\mathrm{final}}&=L_{\mathrm{rgb}}+\mathbf1_{t\ge7000}
+ \left(0.02\langle w_p r_p\rangle_{p\in G}
+ +0.6\langle w_p e_p\rangle_{p\in H}\right).
+\end{align}
+$t$ 为迭代步，$r_p$ 为往返重投影像素距离，$w_p=\exp(-r_p)$ 在反传时固定。$G$ 要求投影有效、双相机深度均大于 0.2、参考中值深度为正且 $r_p<1$ 像素。每次从邻近相机集合抽一个训练邻居。对去均值的图像块 $x,y$，实现计算
+\[
+ e_p=\operatorname{clip}_{[0,2]}\!\left(1-\frac{(x^\top y)^2}{(x^\top x)(y^\top y)+10^{-8}}\right),
+ \qquad H=\{p\in G:\ \text{warp 有效},\ e_p<0.9\}.
+\]
+两个平均分别以各自有效点数作分母。深度法向项与 M1 附加项在最终配方中的系数均为零。平方相关允许两块出现对比度反转也取得高分，故 $H$ 是训练监督的经验筛选条件。
+
+\paragraph{从输入到输出} (1) 用标定照片和初始点训练高斯至三万步，取得每个训练视角的颜色和中值深度。(2) 按原流程应用可用的前景掩码，保留深度范围内的观测。(3) 以体素边长 $h=0.002$、截断乘数 $m=4$ 调用 Open3D TSDF 积分，最大深度为 8。记 $z_v(X)$ 为体素在相机 $v$ 下的深度，$s_v=D_v(\pi_v X)-z_v(X)$；对参与更新的观测，其归一化距离贡献可概括为 $\min(1,s_v/\mu)$，其中 $\mu=mh=0.008$，深表面后方超出截断范围的观测跳过。积分的单位为重建坐标单位，网格评价经相机配准后以毫米计。(4) 取融合距离场的零等值面，按现有连通分量后处理配置输出网格。改变 $m$ 可以复用同一组高斯和深度，无须重新优化高斯。
+
+\section{网格、图像与计算代价}
+DTU 共整理十五个场景。scan24、105、122 用于选择参数并复用试点网格，另八组成对场景使用后续配方目录。scan69、106、114、118 缺历史基线，未纳入成对平均。基线采用原 GGGS 配置，最终配方同时改变训练和提取。评价前按相机配准网格，两侧沿用同一评价口径；历史记录缺逐次采样种子。本节以场景为统计单位，等权汇总未舍入差值。
+\begin{table}[htbp]\centering\caption{网格距离的平均配对变化（mm）。非试点列排除参与选参的三个场景。}
+\begin{tabular}{lrrr}\toprule 比较范围 & d2s & s2d & overall\\\midrule
+全部十一组 & $-0.051799$ & $-0.007331$ & $-0.029565$\\
+其中八组非试点 & $-0.056651$ & $-0.006629$ & $-0.031640$\\\bottomrule\end{tabular}\end{table}
+\begin{table}[htbp]\centering\caption{十一组成对场景的总体距离（mm），差值取未舍入的原始指标。}
+\begin{tabular}{lrrr}\toprule 场景 & 基线 & 最终配方 & 差值\\\midrule
+scan24 & 0.374711 & 0.354966 & -0.019744\\
+scan37 & 0.497487 & 0.460604 & -0.036883\\
+scan40 & 0.267830 & 0.255887 & -0.011944\\
+scan55 & 0.310263 & 0.313856 & +0.003593\\
+scan63 & 0.805431 & 0.736881 & -0.068550\\
+scan65 & 0.434585 & 0.433583 & -0.001001\\
+scan83 & 1.042058 & 0.957218 & -0.084840\\
+scan97 & 0.641666 & 0.613949 & -0.027717\\
+scan105 & 0.516342 & 0.470488 & -0.045854\\
+scan110 & 0.572914 & 0.547136 & -0.025778\\
+scan122 & 0.330779 & 0.324277 & -0.006501\\\bottomrule\end{tabular}\end{table}
+十组总体误差下降，一组上升。中位变化为 $-0.025778$ mm。依次去掉一个场景，剩余十组的平均变化介于 $-0.032881$ 和 $-0.024038$ mm，表明平均改善没有依赖某一个场景。两方向均值均下降，其中 d2s 降幅更大。scan83 的 d2s 从 0.751431 降到 0.662921 mm，s2d 从 1.332684 降到 1.251514 mm。scan55 则在已重建处更准（d2s 下降 0.004018 mm），却在覆盖方向损失更多（s2d 上升 0.011205 mm）。单看一个方向会对这个场景作出相反判断。
+\panel{1}{geometry}{左图为十一场景配方的历史对照，右图为三个冻结模型的强掩码实验。两幅图分别相对各自的控制组，负值表示改善。}
+\panel{1}{mesh_plate}{同相机渲染的顶点色网格。每行左为基线、右为最终配方。右栏给出全场景双向误差变化（mm）；scan63 的总体改善伴随覆盖损失。}
+\paragraph{图像与计算代价} 三个试点关闭法向项后，训练视角 PSNR 分别变化 $-0.073$、$+0.465$、$-0.269$ dB，平均 $+0.041$ dB；SSIM 平均增加 0.001066，L1 平均增加 0.000079。图像收益随场景和指标而变。仅调整截断带时，高斯参数相同，变化发生于融合所得网格。计算上的直接收益是三个试点的带宽扫描均能复用冻结模型，每种新带宽所需的新增训练步数为零，仍须执行提取与评价。为测量这一改动的实际代价，另取重建归档中三个可加载的三万步模型，在同一台 RTX 5090 Laptop GPU 上重渲染、用 Open3D 0.19.0 在 CPU 积分。两档各预热一次，再交错运行各三次，输入模型、相机、分辨率、线程数和写盘位置固定。表中时间为新进程从启动到写出两份网格并退出的中位数，包含模型加载、渲染、融合、后处理和写盘，排除训练和 DTU 评价。
+\begin{table}[htbp]\centering\caption{同一冻结模型由八体素改为四体素后的提取代价。每格按 $8\to4$ 排列，PLY 大小采用十进制 MB。}
+\begin{tabular}{lrrr}\toprule 场景 & 总耗时（s）& 融合阶段（s）& 最终 PLY（MB）\\\midrule
+scan24 & $18.74\to18.55$ & $3.68\to3.32$ & $55.59\to53.97$\\
+scan105 & $18.50\to17.76$ & $3.29\to3.20$ & $33.41\to31.89$\\
+scan122 & $18.46\to18.16$ & $3.15\to2.99$ & $31.09\to29.82$\\\bottomrule\end{tabular}\end{table}
+四体素配置输出的文件分别缩小了 2.9\%、4.5\%、4.1\%，三组面数均下降。两档的 PyTorch 峰值已分配显存在同场景一致，约为 1.18、0.93、0.97 GiB；该读数只覆盖 PyTorch 分配器。总耗时中位数的差距为 0.19 至 0.74 秒，小于一秒且包含初始化和磁盘波动。可复现的工程收益主要体现在复用模型和减小网格文件。
+
+\subsection{七个留出视角对画质的独立检查}
+核对 scan83、63、55 历史主表两侧的配置后发现，三者分别使用全部 64、49、49 个相机训练。为给出真正排除训练 RGB 的观测，我们复用另一项已有的 scan55 求导实验：在相同的 42 视角初态上，比较原反传与采用精度矩阵因子求导的候选反传，分别训练至三万步，再在同一组七个留出视角计算画质。相机 0000、0008 至 0048 间隔八帧，均未参与这次 RGB 训练；稀疏几何初始化可能使用全部相机。
+\panel{1}{holdout_replay}{scan55 留出相机 0000 的冻结模型重放。误差图取各 RGB 通道绝对差的均值，两幅采用同一色标，超过 0.15 的误差以最高亮度显示。}
+七个视角的平均 PSNR 从 28.0321 升到 28.1222 dB，SSIM 从 0.899053 降到 0.898748，L1 从 0.024961 降到 0.024898。重新加载两份归档模型后，十四个逐视角 PSNR 均与原记录一致。该候选未达到预设的 PSNR 至少提升 0.30 dB 和 SSIM 不降门槛。这组实验限定了求导分支的结论；十一场景主配方的新视角画质仍缺配对模型。
+
+\section{消融与参数敏感性}
+\panel{1}{ablation}{三场景训练与提取消融。两栏纵轴各自以毫米标度，左栏放大小量级差异。左侧四种 M1 变体以各自归档基线为对照；右侧关闭法向项相对基线，截断带变化相对冻结的八体素配置。黑横线为三场景均值。}
+在四种 M1 变体中，仅占据、仅边界、联合、联合加排序的平均总体误差变化依次为 $-0.000298$、$-0.000061$、$-0.000783$、$-0.000342$ mm。联合项在三个试点均改善，加排序后平均收益反而缩小。该比较支持两个边界信号在此设置下有互补作用；把 M1 加入最终配方还需在相同配方上单独检验。
+
+关闭深度法向项平均改善 0.003778 mm，其中 scan122 小幅退化。冻结这三个模型，将截断带由八个体素缩到四个，scan24、105、122 分别改善 0.013155、0.040403、0.007452 mm。这次方向一致，且平均降幅 0.020337 mm 大于训练侧改动。说明即使深度预测固定，提取参数仍足以改变网格评价。不同历史回执的网格采样可能不同，两次差值不能逐位相加还原主表。
+
+\panel{1}{sweep}{每个点为一次归档配置的总体误差，相对各场景的 $\tau=0.9$（左）或 $m=4$（右）作差。线段仅连接已测设置。}
+三场景平均总体误差在 $\tau=0.3,0.5,0.9,1.2$ 时依次为 0.400161、0.383453、0.383244、0.384119 mm。中间两档仅差 0.000209 mm，但收紧至 0.3 会使 scan24 明显退化。带宽 $m=2,4,6,8,12$ 的扫描也显示场景依赖：scan24 和 scan105 在已测点中以 2 最低，scan122 在 4 最低，进一步减至 2 会增加约 0.03875 mm。选四体素是对三个试点的折中。跨场景方向、删一场景分析以及有限的参数扫描共同界定了稳定范围；独立训练种子带来的波动仍未定量。
+
+\subsection{网格评价的随机采样是否会改变方向}
+固定 scan55、63、83 的历史对齐网格和 GT，按原评价代码分别设评测种子 0、1、2。每个种子均重评基线和最终配方，共十八次评价。表中保留三个种子的逐一差值，尤其检验历史主表中唯一退化的 scan55 是否因采样而改变方向。
+\begin{table}[htbp]\centering\caption{固定网格在不同评测种子下的总体误差差值（最终配方减基线，mm）。}
+\begin{tabular}{lrrr}\toprule 场景 & 种子 0 & 种子 1 & 种子 2\\\midrule
+scan55 & $+0.003769$ & $+0.003674$ & $+0.003630$\\
+scan63 & $-0.069103$ & $-0.068607$ & $-0.068250$\\
+scan83 & $-0.084203$ & $-0.084574$ & $-0.084577$\\\bottomrule\end{tabular}\end{table}
+三次评测中，scan55 均退化，scan63 和 scan83 均改善，三个场景的变化方向均与历史主表一致。该验证针对评价阶段的点采样，独立训练带来的差异仍需另行测量。
+\subsection{为何停止进一步过滤深度}
+若训练筛选保留的是可跨视角解释的像素，融合时施加同一筛选或能剔除误差较大的表面。为检验该推断，对三个场景分别冻结同一份三万步模型，两支均用四体素截断并以种子 0 评价。实验支固定选排序首位近邻，仅保留几何检查通过、warp 有效且 NCC 误差小于 0.9 的深度，其余置零。三场景全视角加权保留率分别约为 86.7\%、90.3\%、91.1\%。
+\begin{table}[htbp]\centering\caption{采用强掩码前规定的三项门槛。差值为强掩码减冻结控制，单位 mm。}
+\begin{tabular}{lrrl}\toprule 指标 & 通过上限 & 实测差值 & 判定\\\midrule
+三场景平均 overall & $-0.000500$ & $+0.004532$ & 未过\\
+三场景平均 s2d & $0$ & $+0.027515$ & 未过\\
+scan122 overall & $+0.000500$ & $+0.011076$ & 未过\\\bottomrule\end{tabular}\end{table}
+三个场景均表现为 d2s 下降、s2d 上升，仅 scan105 的总体误差下降。严格筛选确实能留下更贴近真值的重建点，但删去的融合观测同时损害覆盖；因此保留训练端的可信带，融合端继续使用原深度流程。
+
+\section{结论}
+在现有 DTU 配对记录中，改善最一致的单项干预来自固定模型后的截断带调整。十一组历史对照及其中的八组非试点都支持保留该训练与提取配置。强掩码实验则给出一个可复核的停止理由：即使多数深度像素仍被保留，覆盖误差也可能抵消精度收益。在冻结模型上，三组最终网格文件均缩小，时间收益较小。现有结果支持在这些场景上采用四体素截断。跨独立训练种子的稳定性及最终配方在新视角上的画质收益仍需同配方配对验证。
+
+\FloatBarrier
+\begin{thebibliography}{9}
+\bibitem{gs} Kerbl B, Kopanas G, Leimkühler T, Drettakis G. \href{https://repo-sam.inria.fr/fungraph/3d-gaussian-splatting/}{3D Gaussian Splatting for Real-Time Radiance Field Rendering}. ACM Transactions on Graphics, 2023.
+\bibitem{sugar} Guédon A, Lepetit V. \href{https://anttwo.github.io/sugar/}{SuGaR: Surface-Aligned Gaussian Splatting for Efficient 3D Mesh Reconstruction and High-Quality Mesh Rendering}. CVPR, 2024.
+\bibitem{twod} Huang B, Yu Z, Chen A, Geiger A, Gao S. \href{https://surfsplatting.github.io/}{2D Gaussian Splatting for Geometrically Accurate Radiance Fields}. SIGGRAPH, 2024.
+\bibitem{gggs} Zhang B, Jiang C, Li H, Shen S, Tan P. Geometry-Grounded Gaussian Splatting. 2026. \url{https://arxiv.org/abs/2601.17835}
+\bibitem{pgsr} Chen D, Li H, Ye W, et al. PGSR: Planar-based Gaussian Splatting for Efficient and High-Fidelity Surface Reconstruction. 2024. \url{https://arxiv.org/abs/2406.06521}
+\bibitem{vol} Curless B, Levoy M. \href{https://graphics.stanford.edu/papers/volrange/}{A Volumetric Method for Building Complex Models from Range Images}. SIGGRAPH, 1996.
+\bibitem{dtu} Jensen R, Dahl A, Vogiatzis G, Tola E, Aanæs H. \href{https://openaccess.thecvf.com/content_cvpr_2014/html/Jensen_Large_Scale_Multi-view_2014_CVPR_paper.html}{Large Scale Multi-view Stereopsis Evaluation}. CVPR, 2014.
+\bibitem{archive} 项目组. \href{https://github.com/Someone-hates-Monday/geometry-splatting-research/tree/ba9eafe/handoff/defense_support_20261119}{DTU 配对记录与同视角对照}；
+\href{https://github.com/Someone-hates-Monday/geometry-splatting-research/releases/tag/jia-trust-rebuild-2026-11-17}{冻结模型强掩码实验封存包}.
+\end{thebibliography}
+\input{report_members}
+\end{document}

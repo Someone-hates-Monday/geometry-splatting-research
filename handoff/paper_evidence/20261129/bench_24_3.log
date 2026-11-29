@@ -1,0 +1,3 @@
+Looking for config file in /mnt/c/Users/Someone/Desktop/SuGaR-main/unified_geometry_gs/output_compare/ggs_trust_rebuild_20261116/scan24/model/cfg_args
+Config file found: /mnt/c/Users/Someone/Desktop/SuGaR-main/unified_geometry_gs/output_compare/ggs_trust_rebuild_20261116/scan24/model/cfg_args
+PROFILE {"times": {"start": 250.647987361, "load": 260.947488212, "render": 262.374246329, "fuse": 265.5662806, "mesh_io": 268.30196547}, "torch_peak": 1264429056, "torch": "2.12.0.dev20260314+cu128", "cuda": "12.8", "open3d": "0.19.0", "gpu": "NVIDIA GeForce RTX 5090 Laptop GPU"}

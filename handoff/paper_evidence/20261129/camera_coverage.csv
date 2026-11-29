@@ -1,0 +1,7 @@
+scan,arm,eval_false,all_images_match_camera_ids,n_images,n_cameras
+83,ggs_baseline,True,True,64,64
+83,ggs_pipeline,True,True,64,64
+63,ggs_baseline,True,True,49,49
+63,ggs_pipeline,True,True,49,49
+55,ggs_baseline,True,True,49,49
+55,ggs_pipeline,True,True,49,49
