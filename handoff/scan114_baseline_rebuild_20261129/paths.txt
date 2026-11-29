@@ -1,0 +1,5 @@
+CODE=/mnt/c/Users/28943/Documents/Codex/2026-10-22/github-geometry-splatting-research/work/repo/unified_geometry_gs
+RUN=/opt/geometry-compare-assets/unified_geometry_gs/output_compare/baseline_rebuild_20261129_172156/scan114
+DTU_ROOT=/opt/geometry-compare-assets/dtu/DTU
+GT=/opt/geometry-compare-assets/unified_geometry_gs/dtu_eval/Offical_DTU_Dataset
+P5=/opt/geometry-compare-assets/unified_geometry_gs/output_compare/ggs_pipeline/scan114/recon_aligned.ply

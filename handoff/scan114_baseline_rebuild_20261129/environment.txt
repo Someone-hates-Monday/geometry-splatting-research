@@ -1,0 +1,4 @@
+Python 3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]
+PyTorch 2.5.1+cu121
+Open3D 0.20.0
+CUDA NVIDIA GeForce RTX 4060 Laptop GPU

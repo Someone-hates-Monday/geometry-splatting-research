@@ -1,0 +1,48 @@
+{
+  "scan": "scan114",
+  "run_linux_path": "/opt/geometry-compare-assets/unified_geometry_gs/output_compare/baseline_rebuild_20261129_172156/scan114",
+  "run_windows_path": "\\\\wsl.localhost\\Ubuntu-24.04\\opt\\geometry-compare-assets\\unified_geometry_gs\\output_compare\\baseline_rebuild_20261129_172156\\scan114",
+  "input_photos_linux_path": "/opt/geometry-compare-assets/dtu/DTU/scan114/images",
+  "source_commit_at_training": "9c7f4ee21a3ea9f758fe4b131da7490fbf1384f1",
+  "camera_count": 64,
+  "evaluation_seed": 0,
+  "baseline": {
+    "mean_d2s": 0.24731248607257778,
+    "mean_s2d": 0.35842957135111053,
+    "overall": 0.3028710287118441,
+    "eval_seed": 0
+  },
+  "p5": {
+    "mean_d2s": 0.25046762644079934,
+    "mean_s2d": 0.36756447333471226,
+    "overall": 0.3090160498877558,
+    "eval_seed": 0
+  },
+  "p5_minus_baseline_mm": {
+    "overall": 0.006145021175911647,
+    "mean_d2s": 0.003155140368221565,
+    "mean_s2d": 0.009134901983601729
+  },
+  "large_artifacts": {
+    "model/point_cloud/iteration_30000/point_cloud.ply": {
+      "bytes": 115231328,
+      "sha256": "1ec4d776f917afcbad153d1eb2f6aad8a817838e16d8e4346f8788bce09afe06",
+      "windows_path": "\\\\wsl.localhost\\Ubuntu-24.04\\opt\\geometry-compare-assets\\unified_geometry_gs\\output_compare\\baseline_rebuild_20261129_172156\\scan114\\model\\point_cloud\\iteration_30000\\point_cloud.ply"
+    },
+    "mesh8/recon_post.ply": {
+      "bytes": 21217442,
+      "sha256": "f2bab6f4a172a4d83900679ee0f81f8f50783bb433e3f521b38dcde80347a198",
+      "windows_path": "\\\\wsl.localhost\\Ubuntu-24.04\\opt\\geometry-compare-assets\\unified_geometry_gs\\output_compare\\baseline_rebuild_20261129_172156\\scan114\\mesh8\\recon_post.ply"
+    },
+    "base_eval0/recon_aligned.ply": {
+      "bytes": 11539953,
+      "sha256": "c36951af6061b06a4b7ce5ddc1af07c8b80e56f1b8b3eb5a46489fd3e001e80e",
+      "windows_path": "\\\\wsl.localhost\\Ubuntu-24.04\\opt\\geometry-compare-assets\\unified_geometry_gs\\output_compare\\baseline_rebuild_20261129_172156\\scan114\\base_eval0\\recon_aligned.ply"
+    },
+    "p5_input/recon_aligned.ply": {
+      "bytes": 11368181,
+      "sha256": "3dc6eab21a807319a0cdf9748ea8ab64ec1db917c9edec6ff4b7276dc5bf9722",
+      "windows_path": "\\\\wsl.localhost\\Ubuntu-24.04\\opt\\geometry-compare-assets\\unified_geometry_gs\\output_compare\\ggs_pipeline\\scan114\\recon_aligned.ply"
+    }
+  }
+}

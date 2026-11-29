@@ -1,0 +1,34 @@
+{
+  "timestamp_utc": "2026-11-29T10:15:40.952081+00:00",
+  "cmd": [
+    "/opt/gsenv/bin/python",
+    "/mnt/c/Users/28943/Documents/Codex/2026-10-22/github-geometry-splatting-research/work/repo/unified_geometry_gs/dtu_eval/eval.py",
+    "--data",
+    "/opt/geometry-compare-assets/unified_geometry_gs/output_compare/baseline_rebuild_20261129_172156/scan114/base_eval0/recon_aligned.ply",
+    "--scan",
+    "114",
+    "--mode",
+    "mesh",
+    "--dataset_dir",
+    "/opt/geometry-compare-assets/unified_geometry_gs/dtu_eval/Offical_DTU_Dataset",
+    "--vis_out_dir",
+    "/opt/geometry-compare-assets/unified_geometry_gs/output_compare/baseline_rebuild_20261129_172156/scan114/base_eval0/vis",
+    "--seed",
+    "0"
+  ],
+  "returncode": 0,
+  "eval_seed": 0,
+  "mesh_file": "/opt/geometry-compare-assets/unified_geometry_gs/output_compare/baseline_rebuild_20261129_172156/scan114/mesh8/recon_post.ply",
+  "aligned_mesh_file": "/opt/geometry-compare-assets/unified_geometry_gs/output_compare/baseline_rebuild_20261129_172156/scan114/base_eval0/recon_aligned.ply",
+  "vis_dir": "/opt/geometry-compare-assets/unified_geometry_gs/output_compare/baseline_rebuild_20261129_172156/scan114/base_eval0/vis",
+  "python": "/opt/gsenv/bin/python",
+  "eval_script": "/mnt/c/Users/28943/Documents/Codex/2026-10-22/github-geometry-splatting-research/work/repo/unified_geometry_gs/dtu_eval/eval.py",
+  "explicit_new_path": true,
+  "results": {
+    "mean_d2s": 0.24731248607257778,
+    "mean_s2d": 0.35842957135111053,
+    "overall": 0.3028710287118441,
+    "eval_seed": 0
+  },
+  "results_json": "/opt/geometry-compare-assets/unified_geometry_gs/output_compare/baseline_rebuild_20261129_172156/scan114/base_eval0/vis/results.json"
+}

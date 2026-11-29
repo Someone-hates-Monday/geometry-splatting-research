@@ -1,0 +1,1 @@
+python mesh_extract.py -m /opt/geometry-compare-assets/unified_geometry_gs/output_compare/baseline_rebuild_20261129_172156/scan114/model --iteration 30000 --voxel_size 0.002 --trunc_voxel_multiplier 8 --depth_max 8 --num_cluster 1 --write_dir /opt/geometry-compare-assets/unified_geometry_gs/output_compare/baseline_rebuild_20261129_172156/scan114/mesh8

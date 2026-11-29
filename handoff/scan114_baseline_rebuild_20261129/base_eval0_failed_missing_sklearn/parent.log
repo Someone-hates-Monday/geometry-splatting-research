@@ -1,0 +1,22 @@
+Looking for config file in /opt/geometry-compare-assets/unified_geometry_gs/output_compare/baseline_rebuild_20261129_172156/scan114/model/cfg_args
+Config file found: /opt/geometry-compare-assets/unified_geometry_gs/output_compare/baseline_rebuild_20261129_172156/scan114/model/cfg_args
+evaluating /opt/geometry-compare-assets/unified_geometry_gs/output_compare/baseline_rebuild_20261129_172156/scan114/model
+Loading trained model at iteration 30000
+/opt/geometry-compare-assets/dtu/DTU/scan114
+Reading camera 1/64Reading camera 2/64Reading camera 3/64Reading camera 4/64Reading camera 5/64Reading camera 6/64Reading camera 7/64Reading camera 8/64Reading camera 9/64Reading camera 10/64Reading camera 11/64Reading camera 12/64Reading camera 13/64Reading camera 14/64Reading camera 15/64Reading camera 16/64Reading camera 17/64Reading camera 18/64Reading camera 19/64Reading camera 20/64Reading camera 21/64Reading camera 22/64Reading camera 23/64Reading camera 24/64Reading camera 25/64Reading camera 26/64Reading camera 27/64Reading camera 28/64Reading camera 29/64Reading camera 30/64Reading camera 31/64Reading camera 32/64Reading camera 33/64Reading camera 34/64Reading camera 35/64Reading camera 36/64Reading camera 37/64Reading camera 38/64Reading camera 39/64Reading camera 40/64Reading camera 41/64Reading camera 42/64Reading camera 43/64Reading camera 44/64Reading camera 45/64Reading camera 46/64Reading camera 47/64Reading camera 48/64Reading camera 49/64Reading camera 50/64Reading camera 51/64Reading camera 52/64Reading camera 53/64Reading camera 54/64Reading camera 55/64Reading camera 56/64Reading camera 57/64Reading camera 58/64Reading camera 59/64Reading camera 60/64Reading camera 61/64Reading camera 62/64Reading camera 63/64Reading camera 64/64Traceback (most recent call last):
+  File "/mnt/c/Users/28943/Documents/Codex/2026-10-22/github-geometry-splatting-research/work/repo/unified_geometry_gs/dtu_eval/eval.py", line 8, in <module>
+    import sklearn.neighbors as skln
+ModuleNotFoundError: No module named 'sklearn'
+
+cameras extent: 1.7835391759872437
+Loading Training Cameras: 64 .
+Loading Test Cameras: 0 .
+computing nearest_id
+load /opt/geometry-compare-assets/unified_geometry_gs/output_compare/baseline_rebuild_20261129_172156/scan114/mesh8/recon_post.ply
+/opt/gsenv/bin/python /mnt/c/Users/28943/Documents/Codex/2026-10-22/github-geometry-splatting-research/work/repo/unified_geometry_gs/dtu_eval/eval.py --data /opt/geometry-compare-assets/unified_geometry_gs/output_compare/baseline_rebuild_20261129_172156/scan114/base_eval0/recon_aligned.ply --scan 114 --mode mesh --dataset_dir /opt/geometry-compare-assets/unified_geometry_gs/dtu_eval/Offical_DTU_Dataset --vis_out_dir /opt/geometry-compare-assets/unified_geometry_gs/output_compare/baseline_rebuild_20261129_172156/scan114/base_eval0/vis --seed 0
+Traceback (most recent call last):
+  File "/mnt/c/Users/28943/Documents/Codex/2026-10-22/github-geometry-splatting-research/work/repo/unified_geometry_gs/evaluate_dtu_mesh.py", line 387, in <module>
+    evaluate_mesh(
+  File "/mnt/c/Users/28943/Documents/Codex/2026-10-22/github-geometry-splatting-research/work/repo/unified_geometry_gs/evaluate_dtu_mesh.py", line 316, in evaluate_mesh
+    raise RuntimeError(f"dtu_eval/eval.py failed with exit code {completed.returncode}")
+RuntimeError: dtu_eval/eval.py failed with exit code 1
