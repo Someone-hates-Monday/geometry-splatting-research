@@ -1,0 +1,308 @@
+{
+  "run": "baseline_rebuild_20261129_164730",
+  "scenes": [
+    "scan69",
+    "scan106",
+    "scan118"
+  ],
+  "note": "New release only. Does not modify research-assets-2026-11-15.",
+  "entries": [
+    {
+      "scan": "scan69",
+      "relpath": "model/cfg_args",
+      "bytes": 440,
+      "sha256": "5a8681bef635451ac32adec2274100b436fc31d0a09535982451d86db37a3356",
+      "zip": "scan69_baseline_rebuild_20261129.zip"
+    },
+    {
+      "scan": "scan69",
+      "relpath": "model/cameras.json",
+      "bytes": 19162,
+      "sha256": "527ca8edf12e89a429db4ee970a72d054dbfc116c31117e3df53d6b2d7fe6fa0",
+      "zip": "scan69_baseline_rebuild_20261129.zip"
+    },
+    {
+      "scan": "scan69",
+      "relpath": "model/chkpnt30000.pth",
+      "bytes": 404189734,
+      "sha256": "819c0a688e397f0f1bcbb21aae1c3073d2d732485eb6befdcdce707b3d446dd1",
+      "zip": "scan69_baseline_rebuild_20261129.zip"
+    },
+    {
+      "scan": "scan69",
+      "relpath": "model/point_cloud/iteration_30000/point_cloud.ply",
+      "bytes": 141462764,
+      "sha256": "af4f200aa7174de7448b49b60b08d1c43f443904af6a0d466c8c43d68156c267",
+      "zip": "scan69_baseline_rebuild_20261129.zip"
+    },
+    {
+      "scan": "scan69",
+      "relpath": "mesh8/recon_post.ply",
+      "bytes": 42423150,
+      "sha256": "3cc7d9640c435b3e860e69ecfea4ce1b69dffe1adce6d8d9848ed5fe5bce269c",
+      "zip": "scan69_baseline_rebuild_20261129.zip"
+    },
+    {
+      "scan": "scan69",
+      "relpath": "base_eval0/recon_aligned.ply",
+      "bytes": 23013771,
+      "sha256": "ef730808776a02ecebea39d402fedad5465f0a7b2511be7a4dcf35b923573e21",
+      "zip": "scan69_baseline_rebuild_20261129.zip"
+    },
+    {
+      "scan": "scan69",
+      "relpath": "base_eval0/eval_receipt.json",
+      "bytes": 1728,
+      "sha256": "f20fb9c774bdeb9eb75d67d907c3e33e07e7ab85d0baf62d71da7c6d8bec21ff",
+      "zip": "scan69_baseline_rebuild_20261129.zip"
+    },
+    {
+      "scan": "scan69",
+      "relpath": "base_eval0/vis/results.json",
+      "bytes": 119,
+      "sha256": "f339f2185e9b2e66b908c89791c3af8fcda8094657ff467d248de99116b0dfc4",
+      "zip": "scan69_baseline_rebuild_20261129.zip"
+    },
+    {
+      "scan": "scan69",
+      "relpath": "p5_eval0/results.json",
+      "bytes": 117,
+      "sha256": "509f85c22c79d0894b9ccbce26806cac5e048ec50d1e4ca8e913d590b42438c3",
+      "zip": "scan69_baseline_rebuild_20261129.zip"
+    },
+    {
+      "scan": "scan69",
+      "relpath": "train.log",
+      "bytes": 1243080,
+      "sha256": "08fc7367b51d48f863467f13c7edac602b615b96d8f7296b012742684e3405d2",
+      "zip": "scan69_baseline_rebuild_20261129.zip"
+    },
+    {
+      "scan": "scan69",
+      "relpath": "extract.log",
+      "bytes": 2281,
+      "sha256": "bee94e4d215041f3e58ef5eed4690760045301d2d7433b42fdb5393670949cff",
+      "zip": "scan69_baseline_rebuild_20261129.zip"
+    },
+    {
+      "scan": "scan69",
+      "relpath": "base_eval.log",
+      "bytes": 3901,
+      "sha256": "22fe42017b471fc2e9f567e97818dd7d5e7af4e8aaa26ae5577bb02c14b9444b",
+      "zip": "scan69_baseline_rebuild_20261129.zip"
+    },
+    {
+      "scan": "scan69",
+      "relpath": "p5_eval.log",
+      "bytes": 1608,
+      "sha256": "d75b881ae45463274a4383e264fc84bb2b304172e51e28a9667b3280f8d86f94",
+      "zip": "scan69_baseline_rebuild_20261129.zip"
+    },
+    {
+      "scan": "scan69",
+      "relpath": "scan69_baseline_rebuild_20261129.zip",
+      "bytes": 612364445,
+      "sha256": "204214f64ab54196db695c9f9af0d967f1efdb3ba7d7e1ea129bf53d935a6651",
+      "zip": "scan69_baseline_rebuild_20261129.zip",
+      "kind": "archive"
+    },
+    {
+      "scan": "scan106",
+      "relpath": "model/cfg_args",
+      "bytes": 442,
+      "sha256": "dc90b2bd5dcdf0be25e9e0c362296385999151d4643d3595e15bddd5126f92d7",
+      "zip": "scan106_baseline_rebuild_20261129.zip"
+    },
+    {
+      "scan": "scan106",
+      "relpath": "model/cameras.json",
+      "bytes": 25192,
+      "sha256": "c2908fa7a7184bf310b1936d8becbf440ec875c7e4475d1a5fe085d5965bbe2d",
+      "zip": "scan106_baseline_rebuild_20261129.zip"
+    },
+    {
+      "scan": "scan106",
+      "relpath": "model/chkpnt30000.pth",
+      "bytes": 373686886,
+      "sha256": "7598dcb0c153d37e63bde88242a6cdd70b91601871b27516ad1bcdc593126752",
+      "zip": "scan106_baseline_rebuild_20261129.zip"
+    },
+    {
+      "scan": "scan106",
+      "relpath": "model/point_cloud/iteration_30000/point_cloud.ply",
+      "bytes": 130786532,
+      "sha256": "370709dd394893d60378a3b2e3b2828566e7fa90ac81f87bafb6d788007a42d4",
+      "zip": "scan106_baseline_rebuild_20261129.zip"
+    },
+    {
+      "scan": "scan106",
+      "relpath": "mesh8/recon_post.ply",
+      "bytes": 33925657,
+      "sha256": "a1b34f50bc31a0c1adf552674c86090ab26138ba0ad0d16ec97fc323513bd761",
+      "zip": "scan106_baseline_rebuild_20261129.zip"
+    },
+    {
+      "scan": "scan106",
+      "relpath": "base_eval0/recon_aligned.ply",
+      "bytes": 18397323,
+      "sha256": "f345821516b511e13b472e25e4b67ad1160f03939f67c42c587f57a628c724a4",
+      "zip": "scan106_baseline_rebuild_20261129.zip"
+    },
+    {
+      "scan": "scan106",
+      "relpath": "base_eval0/eval_receipt.json",
+      "bytes": 1734,
+      "sha256": "6fdacb59637b4d3454e9bcbb8be4a934c906ceaf616299595912f8d5857d796f",
+      "zip": "scan106_baseline_rebuild_20261129.zip"
+    },
+    {
+      "scan": "scan106",
+      "relpath": "base_eval0/vis/results.json",
+      "bytes": 118,
+      "sha256": "cc3036318a6d5949ead58bd75b3f9c7365024617aba0f9b84a60165dc83afb9b",
+      "zip": "scan106_baseline_rebuild_20261129.zip"
+    },
+    {
+      "scan": "scan106",
+      "relpath": "p5_eval0/results.json",
+      "bytes": 118,
+      "sha256": "5e3db4785daad074dff98fad3718ffd7b080e8b8ed077cf0c835a30ffc8c969a",
+      "zip": "scan106_baseline_rebuild_20261129.zip"
+    },
+    {
+      "scan": "scan106",
+      "relpath": "train.log",
+      "bytes": 1227178,
+      "sha256": "b4af9721b07da88e816bcee5fd2db4438f3a5ef00a421784f51e48121a2def15",
+      "zip": "scan106_baseline_rebuild_20261129.zip"
+    },
+    {
+      "scan": "scan106",
+      "relpath": "extract.log",
+      "bytes": 2600,
+      "sha256": "a287436a6f1211c697912470fb857d9ac08b6a353e46ba6c9cdb85945adc3b29",
+      "zip": "scan106_baseline_rebuild_20261129.zip"
+    },
+    {
+      "scan": "scan106",
+      "relpath": "base_eval.log",
+      "bytes": 4224,
+      "sha256": "b4b7c49cc803ec54b087679a765f02f22c11e88be45027cd47a177aeab5339cf",
+      "zip": "scan106_baseline_rebuild_20261129.zip"
+    },
+    {
+      "scan": "scan106",
+      "relpath": "p5_eval.log",
+      "bytes": 1609,
+      "sha256": "b4720e42cab0d4b19836efcbe71f745f0175ffaf0f466e6717add5576cd309ae",
+      "zip": "scan106_baseline_rebuild_20261129.zip"
+    },
+    {
+      "scan": "scan106",
+      "relpath": "scan106_baseline_rebuild_20261129.zip",
+      "bytes": 558062229,
+      "sha256": "8a6cb0aeca4778ac865eeaa1873ac7a3e43d00637f87363b69423ceb53b8efd9",
+      "zip": "scan106_baseline_rebuild_20261129.zip",
+      "kind": "archive"
+    },
+    {
+      "scan": "scan118",
+      "relpath": "model/cfg_args",
+      "bytes": 442,
+      "sha256": "3c2318be745ad7590c0e5006c2f78679f1c505feaf1b6a3dfe4d5151af5d937d",
+      "zip": "scan118_baseline_rebuild_20261129.zip"
+    },
+    {
+      "scan": "scan118",
+      "relpath": "model/cameras.json",
+      "bytes": 25246,
+      "sha256": "05672cd8626edca4b9d07b3bbb11b283ff47f08a3376fe0de6fe8f97d9038388",
+      "zip": "scan118_baseline_rebuild_20261129.zip"
+    },
+    {
+      "scan": "scan118",
+      "relpath": "model/chkpnt30000.pth",
+      "bytes": 285074406,
+      "sha256": "6e0ffe089fd6bc2e80178649bf60376cd40764c3c3c9e9e56599e2a492b99848",
+      "zip": "scan118_baseline_rebuild_20261129.zip"
+    },
+    {
+      "scan": "scan118",
+      "relpath": "model/point_cloud/iteration_30000/point_cloud.ply",
+      "bytes": 99772136,
+      "sha256": "402ccf7913697f349d59483e59e2a0021b7127fb44f14f0a04615d45ac6ba1a2",
+      "zip": "scan118_baseline_rebuild_20261129.zip"
+    },
+    {
+      "scan": "scan118",
+      "relpath": "mesh8/recon_post.ply",
+      "bytes": 32413476,
+      "sha256": "40c6774019e1c4b3d9734916d9dbcbaa2297b857c0a23c8f32ae91048991691e",
+      "zip": "scan118_baseline_rebuild_20261129.zip"
+    },
+    {
+      "scan": "scan118",
+      "relpath": "base_eval0/recon_aligned.ply",
+      "bytes": 17606947,
+      "sha256": "5f52e3cd3c69e72fad3a0536f2e11788c802d1efe9995cdad0084cedca285304",
+      "zip": "scan118_baseline_rebuild_20261129.zip"
+    },
+    {
+      "scan": "scan118",
+      "relpath": "base_eval0/eval_receipt.json",
+      "bytes": 1734,
+      "sha256": "571f57108dde52dd3a1caeebe91fd6f8bbc1b3d222d29779b3ba907269044cad",
+      "zip": "scan118_baseline_rebuild_20261129.zip"
+    },
+    {
+      "scan": "scan118",
+      "relpath": "base_eval0/vis/results.json",
+      "bytes": 118,
+      "sha256": "32bc5802a60c99b21d6c3cf23eb3fe8e2d326c503316803f940c3dc3dff41be7",
+      "zip": "scan118_baseline_rebuild_20261129.zip"
+    },
+    {
+      "scan": "scan118",
+      "relpath": "p5_eval0/results.json",
+      "bytes": 118,
+      "sha256": "c6d28962ff45f8ad329d4db1dfd2ce9b936ac7ce0a27ba9da0f4c1a5ed1460f6",
+      "zip": "scan118_baseline_rebuild_20261129.zip"
+    },
+    {
+      "scan": "scan118",
+      "relpath": "train.log",
+      "bytes": 1221232,
+      "sha256": "0645f2334cdea213a3bcb488b1f3e5b16f04ba0dd5d03d409446399c5f9f29ca",
+      "zip": "scan118_baseline_rebuild_20261129.zip"
+    },
+    {
+      "scan": "scan118",
+      "relpath": "extract.log",
+      "bytes": 2598,
+      "sha256": "5acaa1d204c6bec6b15e2bc1c998a322662cf1ac788cecb2dc256140ad589dec",
+      "zip": "scan118_baseline_rebuild_20261129.zip"
+    },
+    {
+      "scan": "scan118",
+      "relpath": "base_eval.log",
+      "bytes": 4223,
+      "sha256": "41f6aa19d99fa50d1f690293d761780180252e6f46a844ed8e6870194df0cafe",
+      "zip": "scan118_baseline_rebuild_20261129.zip"
+    },
+    {
+      "scan": "scan118",
+      "relpath": "p5_eval.log",
+      "bytes": 1609,
+      "sha256": "7f61fe72d201de6152cf3aee39f775a4210ec10f2b1622c52d5f10ebbbdac27d",
+      "zip": "scan118_baseline_rebuild_20261129.zip"
+    },
+    {
+      "scan": "scan118",
+      "relpath": "scan118_baseline_rebuild_20261129.zip",
+      "bytes": 436126901,
+      "sha256": "80a7390a0c686ece857d9076f1aa2d967166fb2ac118da617464bcac52ab4bf2",
+      "zip": "scan118_baseline_rebuild_20261129.zip",
+      "kind": "archive"
+    }
+  ]
+}
