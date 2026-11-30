@@ -28,16 +28,16 @@
 \begin{center}{\zihao{3}\bfseries 作品原创性声明}\end{center}
 \vspace{1cm}本人郑重声明：所呈交的项目报告以及所完成的作品实物等相关成果，是本人和队友独立进行研究工作所取得的成果。除文中已经注明引用的内容外，本论文不包含任何其他个人或集体已经发表或撰写过的作品成果，不侵犯任何第三方的知识产权或其他权利。项目组完全意识到本声明的法律结果由项目组承担。\par\vspace{2cm}项目组成员签名：\hrulefill\par\bigskip\hfill 日期：\quad 年\quad 月\quad 日\par\vspace{1.5cm}指导教师审核签名：\hrulefill\par\bigskip\hfill 日期：\quad 年\quad 月\quad 日\clearpage
 \newgeometry{top=2.54cm,bottom=1.1cm,left=3.17cm,right=3.17cm,includefoot}\fangsong\zihao{-4}\onehalfspacing
-\begin{tabularx}{\linewidth}{|c|c|c|c|X|c|}\hline\multicolumn{6}{|l|}{\bfseries\zihao{4}一、项目组成员（姓名栏本人签字）}\\\hline 序号&学号&姓名&学院&项目中分工&比例\\\hline
+\noindent\begin{tabularx}{\linewidth}{|c|c|c|c|X|c|}\hline\multicolumn{6}{|l|}{\bfseries\zihao{4}一、项目组成员（姓名栏本人签字）}\\\hline 序号&学号&姓名&学院&项目中分工&比例\\\hline
 1 & 20241499 & 刘宇新 & 计算机学院 & 研究方案设计、实验统筹、报告与答辩 & 40\%\\\hline
 2 & 20240625 & 朱正泽 & 计算机学院 & 运行训练与评测、维护环境、融合实验与数据归档 & 40\%\\\hline
 3 & 20240221 & 孙浩成 & 计算机学院 & 文献调研、历史指标核对与实验记录 & 15\%\\\hline
 4 & 20241354 & 黄宜恒 & 计算机学院 & 协助整理网格对照图和展示材料 & 5\%\\\hline
 \end{tabularx}
 \par\noindent\begin{tabularx}{\linewidth}{|X|}\hline{\zihao{4}\bfseries 二、项目经费使用情况（明细见附录一）}\\\hline 项目批准经费：0 万元　　项目共使用经费：0 万元\\\hline\end{tabularx}
-\par\noindent\begin{tabularx}{\linewidth}{|X|}\hline{\zihao{4}\bfseries 三、项目实施简况}\\\hline 立项计划从多视角照片重建带材质的网格。中期记录了3DGS和SuGaR复现，以及向几何误差研究的调整。团队先在三个DTU场景上研究透明度及深度约束，再比较G-GS监督与网格提取设置，整理15个场景的历史记录，核对其中11组成对评价。收尾阶段以相同相机制作网格对照图，并在冻结模型上检验更严格的深度筛选。\\\hline\end{tabularx}
+\par\noindent\begin{tabularx}{\linewidth}{|X|}\hline{\zihao{4}\bfseries 三、项目实施简况}\\\hline 立项计划从多视角照片重建带材质的网格。中期记录了3DGS和SuGaR复现，以及向几何误差研究的调整。团队比较了几何监督与网格提取设置，形成保留多视角约束、移除深度法向项并采用四体素截断的窄带融合 GGS。完成了 15 个 DTU 场景的对照，其中 11 组采用历史配对，另 4 组重建基线后使用同一评测种子比较。项目同时交付同相机网格对照图、消融记录和复现材料。\\\hline\end{tabularx}
 \par\noindent\begin{tabularx}{\linewidth}{|X|}\hline{\zihao{4}\bfseries 四、项目创新点}\\\hline 团队实现和比较透明度正则及其与深度的一致性约束，并在既有框架上考察训练监督与提取截断的相对影响。团队同时核对表面精度与覆盖程度，使用预先设定的条件判定融合改法是否应当采用。\\\hline\end{tabularx}
-\par\noindent\begin{tabularx}{\linewidth}{|X|}\hline{\zihao{4}\bfseries 五、项目日志情况}\\\hline 中期报告记录M1系列实现与三场景消融。11月17日封存强掩码实验，收集三组同视角对照图。11月19日归档26份历史评价文件、相机和重渲染日志，复算11场景主表，形成答辩材料。\\\hline\end{tabularx}
+\par\noindent\begin{tabularx}{\linewidth}{|X|}\hline{\zihao{4}\bfseries 五、项目日志情况}\\\hline 中期报告记录不透明度与深度边界约束的实现，以及三个场景的消融试验。11月17日封存强掩码实验，收集三组同视角对照图。11月19日归档26份历史评价文件、相机和重渲染日志，复算11场景主表，形成答辩材料。\\\hline\end{tabularx}
 \par\noindent\begin{tabularx}{\linewidth}{|X|}\hline{\zihao{4}\bfseries 六、其它（以附录方式提交）}\\\hline 1、本表前五项由项目小组集体填写，需采用打印稿，不够可加页；\par 2、本表第六项以附录方式提交内容含附录一：“经费使用情况表”、附录二：“项目研究报告”、附录三：“项目组成员的心得体会”。\\\hline\end{tabularx}
 \clearpage 附录一\par\begin{center}{\zihao{3}\bfseries 国家（市）级大学生创新训练项目经费使用情况表}\end{center}
 \noindent 项目名称：基于三维高斯泼溅的多视图重建几何优化研究\\ 项目负责人：刘宇新\quad 所在学院：计算机学院\\ 指导教师：秦红星\quad 联系方式：15374730751\par\medskip\noindent\begin{tabularx}{\linewidth}{|X|c|c|c|c|c|c|}\hline 费用类别&明细&单价（元）&数量&总额（元）&用途&是否报销\\\hline

@@ -1,5 +1,7 @@
 # 科研项目交接入口
 
+> **论文包装（2026-11-30）**：大缺口补面已停止。正文只把 scan83 对照图中间一列的原定向补片当作可选展示，默认仍是四体素主网格。下一个 agent 先读 [停止范围与写作绘图工具](handoff/NEXT_AGENT_20261130.md)。
+
 > **最新交付（2026-11-17）**：甲的三场景重建配对实验已完成验证、三条门槛未过并封存，不进入第二刀。先读[本轮代码与资产交付](handoff/JIA_UPLOAD_20261117.md)、[最终审查](handoff/JIA_TRUST_REBUILD_FINAL_REVIEW_20261117.md)、[封存补充索引](handoff/JIA_SEAL_DELIVERY_AMENDMENT_20261117.json)和[汇报骨架](handoff/REPORT_OUTLINE_AND_ACCEPTANCE_20261117.md)。下文10月交接与TGS状态按历史快照理解，结项后续以11月分工与审查为准。
 
 > **同日补充**：[scan83、scan63、scan55 历史 Baseline / Pipeline 同视角对照](handoff/SCAN_COMPARISON_20261117.md)已附三张图、六份原始指标 JSON、输入哈希、相机参数和复现脚本。scan55 是退化案例；该对照与甲的新强掩码实验分开解读。

@@ -1,5 +1,7 @@
 # 给接手组员及其 agent
 
+> **2026-11-30 起先读** [停止范围与写作绘图工具](NEXT_AGENT_20261130.md)。论文展示补洞只用 scan83 的原定向补片。不要继续多方向补面、轮廓外壳、微孔追加、鼻缘后层或基线借面。下文十月的 TGS 启动说明按历史边界理解。
+
 这是交接说明，不会自动启动任务。请把下列工作边界与人类的新指示一起交给接收 agent；新的人类授权优先。先读 [HANDOFF.md](../HANDOFF.md)、[研究脉络](RESEARCH_MAP.md)、[迁移说明](REPRODUCTION_AND_GITHUB.md)、[清理记录](CLEANUP.md)。
 
 新机器的资产恢复和环境配置按 [DEPLOYMENT_FOR_AGENTS.md](DEPLOYMENT_FOR_AGENTS.md) 执行；自动接收脚本是 `deploy_assets.py`，支持等待最终清单、校验和恢复，不自动启动训练。
@@ -34,6 +36,6 @@
 
 ## 工具与交接独立性
 
-原作者环境已有 SymPy、文献审查、假设生成、科学批判等 skills，以及研究连接器，但不属于仓库可移植依赖。接收 agent 应按自身工具可用性选择，不能复制个人认证、API key 或整个用户配置。记录中的工具名／安装状态只表示历史环境。
+论文写作和绘图工具的当前清单在 [NEXT_AGENT_20261130.md](NEXT_AGENT_20261130.md)：本机的 `scientific-writing` 与 `scientific-visualization`，以及仓库已登记的 SymPy、文献审查、假设生成、科学批判、统计和 Jupyter。这些技能不属于仓库可移植依赖。接收 agent 应按自身工具可用性选择，不能复制个人认证、API key 或整个用户配置。记录中的工具名和安装状态只表示历史环境。网格用 Open3D 与 Trimesh；没有可用的 Blender 插件。
 
 本交接的代码与小证据仓库为 [geometry-splatting-research](https://github.com/Someone-hates-Monday/geometry-splatting-research)（私有，需所有者授予访问权限）。没有向其他组员发送消息，也没有修改原 LaTeX 笔记。新组员应以自己的任务和明确输出目录继续。

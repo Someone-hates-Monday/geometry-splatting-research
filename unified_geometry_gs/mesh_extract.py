@@ -1,5 +1,6 @@
 import json
 import os
+import time
 from argparse import ArgumentParser
 
 import numpy as np
@@ -160,7 +161,37 @@ def extract_mesh(
     trust_fuse: bool = False,
     ncc_mask_thresh: float = 0.9,
     metrics_json: str | None = None,
+    repair_holes: bool = False,
+    repair_blend: bool = False,
+    repair_region: bool = False,
+    repair_view: str | None = None,
+    repair_box: list[float] | None = None,
+    repair_fallback_band: float | None = None,
+    repair_view_halo_blocks: int = 1,
+    repair_save_donors: bool = False,
 ):
+    if repair_view is not None and not (
+        repair_region and repair_box is not None and len(repair_box) == 4
+        and 0 <= repair_box[0] < repair_box[2] <= 1
+        and 0 <= repair_box[1] < repair_box[3] <= 1
+    ):
+        raise ValueError("--repair_view requires --repair_region and a valid normalized --repair_box")
+    if repair_fallback_band is not None and (
+        repair_view is None or not np.isfinite(repair_fallback_band) or repair_fallback_band <= 8
+    ):
+        raise ValueError("--repair_fallback_band requires --repair_view and a finite band greater than 8")
+    if repair_box is not None and repair_view is None:
+        raise ValueError("--repair_box requires --repair_view")
+    if not 0 <= repair_view_halo_blocks <= 3 or (repair_view is None and repair_view_halo_blocks != 1):
+        raise ValueError("--repair_view_halo_blocks must be 0 to 3 and requires --repair_view")
+    if repair_save_donors and (not write_dir or repair_view is None):
+        raise ValueError("--repair_save_donors requires --write_dir and --repair_view")
+    if (repair_blend or repair_region) and not repair_holes:
+        raise ValueError("A local repair variant requires --repair_holes")
+    if repair_blend and repair_region:
+        raise ValueError("Select either --repair_blend or --repair_region")
+    if repair_holes and (not write_dir or trunc_voxel_multiplier != 4):
+        raise ValueError("--repair_holes requires a fresh --write_dir and four-voxel main fusion")
     gaussians = GaussianModel(dataset.sh_degree, dataset.sg_degree)
     scene = Scene(dataset, gaussians, load_iteration=iteration, shuffle=False)
 
@@ -169,6 +200,13 @@ def extract_mesh(
     bg_color = [1, 1, 1]
     background = torch.tensor(bg_color, dtype=torch.float32, device="cuda")
     viewpoint_cam_list = scene.getTrainCameras()
+
+    repair_camera_index = None
+    if repair_view is not None:
+        repair_camera_index = next((i for i, cam in enumerate(viewpoint_cam_list)
+                                    if cam.image_name == repair_view), None)
+        if repair_camera_index is None:
+            raise ValueError(f"No cached camera named {repair_view}")
 
     depth_list = []
     color_list = []
@@ -213,7 +251,10 @@ def extract_mesh(
     if explicit_new_path:
         out_dir = assert_fresh_output_dir(
             out_dir,
-            artifacts=DEFAULT_MESH_ARTIFACTS,
+            artifacts=tuple(DEFAULT_MESH_ARTIFACTS) + (
+                "recon_before_repair.ply", "local_tsdf_repair.json",
+                "recon_before_view_repair.ply", "recon_before_fallback.ply", "local_view_repair.json",
+                "local_donor_8.ply", "local_donor_fallback.ply"),
             forbidden_roots=[dataset.model_path],
             label="mesh_extract",
         )
@@ -223,7 +264,7 @@ def extract_mesh(
         f"[mesh_extract] out={out_dir} voxel={voxel_size} depth_scale={depth_scale} "
         f"depth_max={depth_max} trunc_voxel_multiplier={trunc_voxel_multiplier} "
         f"clusters={num_cluster} block_count={block_count} trust_fuse={trust_fuse} "
-        f"ncc_mask_thresh={ncc_mask_thresh}"
+        f"ncc_mask_thresh={ncc_mask_thresh} repair_holes={repair_holes}"
     )
 
     if metrics_json or trust_fuse:
@@ -253,6 +294,7 @@ def extract_mesh(
         block_count=int(block_count),
         device=o3d_device,
     )
+    observations = []
     for color, depth, viewpoint_cam in zip(color_list, depth_list, viewpoint_cam_list):
         depth = o3d.t.geometry.Image(np.ascontiguousarray(depth))
         depth = depth.to(o3d_device)
@@ -264,6 +306,8 @@ def extract_mesh(
         )
         intrinsic = o3d.core.Tensor(intrinsic)
         extrinsic = o3d.core.Tensor((viewpoint_cam.world_view_transform.T).cpu().numpy().astype(np.float64))
+        if repair_holes:
+            observations.append((depth, color, intrinsic, extrinsic))
         frustum_block_coords = vbg.compute_unique_block_coordinates(
             depth, intrinsic, extrinsic, float(depth_scale), float(depth_max), float(trunc_voxel_multiplier)
         )
@@ -283,6 +327,38 @@ def extract_mesh(
     if len(mesh_legacy.vertices) == 0 or len(mesh_legacy.triangles) == 0:
         raise RuntimeError("FAILED: empty mesh before post_process")
     mesh_legacy.compute_vertex_normals()
+    if repair_holes:
+        from utils.local_tsdf_repair import fill_view_gaps, repair_tsdf
+
+        control = post_process_mesh(mesh_legacy, num_cluster)
+        control_path = os.path.join(out_dir, "recon_before_repair.ply")
+        if not o3d.io.write_triangle_mesh(control_path, control):
+            raise RuntimeError(f"FAILED: write_triangle_mesh returned false for {control_path}")
+        started = time.perf_counter()
+        view_context = ((observations[repair_camera_index], repair_box)
+                        if repair_camera_index is not None else None)
+        repair_stats, local_donor, fallback_donor = repair_tsdf(vbg, control, observations, float(voxel_size),
+                                   float(depth_scale), float(depth_max), float(trunc_voxel_multiplier),
+                                   blend_near_boundary=repair_blend, repair_region=repair_region,
+                                   view_context=view_context, fallback_band=repair_fallback_band,
+                                   view_halo_blocks=repair_view_halo_blocks)
+        if repair_save_donors:
+            for filename, donor in (("local_donor_8.ply", local_donor),
+                                    ("local_donor_fallback.ply", fallback_donor)):
+                if donor is None or not len(donor.triangles):
+                    continue
+                donor_path = os.path.join(out_dir, filename)
+                if not o3d.io.write_triangle_mesh(donor_path, donor):
+                    raise OSError(f"Could not write {donor_path}")
+        if repair_stats["updated_voxels"]:
+            mesh_legacy = vbg.extract_triangle_mesh().to_legacy()
+            if not len(mesh_legacy.triangles):
+                raise RuntimeError("FAILED: local TSDF repair produced an empty mesh")
+            mesh_legacy.compute_vertex_normals()
+        repair_stats.update(blend_near_boundary=repair_blend, repair_region=repair_region, extra_seconds=time.perf_counter() - started, rendered_views=len(observations))
+        with open(os.path.join(out_dir, "local_tsdf_repair.json"), "w", encoding="utf-8") as f:
+            json.dump(repair_stats, f, indent=2)
+        print(f"[mesh_extract] local TSDF repair: {repair_stats}")
     recon_path = os.path.join(out_dir, "recon.ply")
     if explicit_new_path and os.path.exists(recon_path):
         raise RuntimeError(f"mesh_extract: refuse overwrite {recon_path}")
@@ -291,6 +367,24 @@ def extract_mesh(
     mesh_post = post_process_mesh(mesh_legacy, num_cluster)
     if len(mesh_post.vertices) == 0 or len(mesh_post.triangles) == 0:
         raise RuntimeError("FAILED: empty mesh after extract/post_process")
+    if repair_view is not None:
+        regional_path = os.path.join(out_dir, "recon_before_view_repair.ply")
+        if not o3d.io.write_triangle_mesh(regional_path, mesh_post):
+            raise OSError(f"Could not write {regional_path}")
+        started = time.perf_counter()
+        mesh_post, stats = fill_view_gaps(mesh_post, local_donor, observations[repair_camera_index], repair_box)
+        stats.update(camera=repair_view, box=repair_box, seconds=time.perf_counter()-started)
+        if repair_fallback_band is not None:
+            before_fallback = os.path.join(out_dir, "recon_before_fallback.ply")
+            if not o3d.io.write_triangle_mesh(before_fallback, mesh_post):
+                raise OSError(f"Could not write {before_fallback}")
+            started = time.perf_counter()
+            mesh_post, fallback_stats = fill_view_gaps(
+                mesh_post, fallback_donor, observations[repair_camera_index], repair_box)
+            stats["fallback"] = dict(fallback_stats, band=repair_fallback_band,
+                                     seconds=time.perf_counter()-started)
+        with open(os.path.join(out_dir, "local_view_repair.json"), "w", encoding="utf-8") as f:
+            json.dump(stats, f, indent=2)
     recon_post_path = os.path.join(out_dir, "recon_post.ply")
     if explicit_new_path and os.path.exists(recon_post_path):
         raise RuntimeError(f"mesh_extract: refuse overwrite {recon_post_path}")
@@ -327,6 +421,21 @@ if __name__ == "__main__":
         action="store_true",
         help="Zero depths outside trusted NCC band (nearest_id[0], tau=ncc_mask_thresh) before TSDF.",
     )
+    parser.add_argument("--repair_holes", action="store_true",
+                        help="Experimental local TSDF recovery using this run's cached depths.")
+    parser.add_argument("--repair_blend", action="store_true",
+                        help="Blend wide-band values near open edges and taper the blend in an 8-voxel shell.")
+    parser.add_argument("--repair_region", action="store_true",
+                        help="Experimental replacement of wide-band TSDF over entire open-edge blocks.")
+    parser.add_argument("--repair_view", help="Optional calibrated image for local visibility repair.")
+    parser.add_argument("--repair_fallback_band", type=float,
+                        help="Optional wider local band, applied only to residual visibility gaps.")
+    parser.add_argument("--repair_view_halo_blocks", type=int, default=1, choices=range(4),
+                        help="Local candidate block padding, independent of the TSDF band.")
+    parser.add_argument("--repair_save_donors", action="store_true",
+                        help="Save candidate meshes before view-based selection for diagnostics.")
+    parser.add_argument("--repair_box", nargs=4, type=float, metavar=("X0", "Y0", "X1", "Y1"),
+                        help="Normalized image rectangle for local visibility repair.")
     parser.add_argument("--ncc_mask_thresh", type=float, default=0.9)
     parser.add_argument("--metrics_json", type=str, default="")
     parser.add_argument("--quiet", action="store_true")
@@ -349,4 +458,12 @@ if __name__ == "__main__":
             trust_fuse=bool(args.trust_fuse),
             ncc_mask_thresh=float(args.ncc_mask_thresh),
             metrics_json=(args.metrics_json or None),
+            repair_holes=bool(args.repair_holes),
+            repair_blend=bool(args.repair_blend),
+            repair_region=bool(args.repair_region),
+            repair_view=getattr(args, "repair_view", None),
+            repair_box=getattr(args, "repair_box", None),
+            repair_fallback_band=getattr(args, "repair_fallback_band", None),
+            repair_view_halo_blocks=args.repair_view_halo_blocks,
+            repair_save_donors=args.repair_save_donors,
         )

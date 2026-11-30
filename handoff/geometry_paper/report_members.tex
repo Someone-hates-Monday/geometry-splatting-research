@@ -1,10 +1,22 @@
-\clearpage 附录三\par\begin{center}{\zihao{3}\bfseries 项目组心得体会}\end{center}
+\clearpage\markboth{项目组心得体会}{项目组心得体会} 附录三\par\begin{center}{\zihao{3}\bfseries 项目组心得体会}\end{center}
 \centerline{基于三维高斯泼溅的多视图重建几何优化研究　202610611114}\par\centerline{刘宇新、朱正泽、孙浩成、黄宜恒}
-\par\bigskip{\bfseries 刘宇新　计算机学院　2024级　20241499　计卓01班}\par 作为负责人，我把中期的损失函数实验和后期的网格提取对照整理成了两组结果。写报告时，最需要想清楚的是每个数字到底回答什么问题。中期三个场景的消融能说明某个设置改变后发生了什么；后期十一组历史记录才能用来描述整套配方的表现。保留 scan55 的退化案例，也让我在汇报平均收益时能说清楚它的边界。\begin{center}\includegraphics[width=.48\linewidth,height=5.4cm,keepaspectratio]{member105.jpg}\\刘宇新个人风采照\end{center}
-\par\bigskip{\bfseries 朱正泽　计算机学院　2024级　20240625　计卓02班}\par 训练和评测集中在我的电脑上运行。做最后一轮深度过滤实验时，我在每个场景固定模型、截断参数和评价种子，只改变进入融合的深度。三个场景中，从重建表面到真值的距离都变小了，反过来算却都变大了。这次结果让我认识到，过滤后的表面可以更准，同时也可能漏掉一部分物体。把控制组、候选组和采用条件一起归档，队友才能复核我们为什么保留原流程。\begin{center}\includegraphics[width=.48\linewidth,height=5.4cm,keepaspectratio]{member108.jpg}\\朱正泽个人风采照\end{center}
+\par\medskip\noindent\begin{minipage}{\linewidth}{\bfseries 刘宇新　计算机学院　2024级　20241499　计卓01班}\par 作为负责人，我把中期的损失函数实验和后期的网格提取对照整理成了两组结果。写报告时，最需要想清楚的是每个数字到底回答什么问题。中期三个场景的消融能说明某个设置改变后发生了什么；后期十一组历史记录才能用来描述整套配方的表现。保留 scan55 的退化案例，也让我在汇报平均收益时能说清楚它的边界。\begin{center}\includegraphics[width=.48\linewidth,height=4.6cm,keepaspectratio]{member105.jpg}\\刘宇新个人风采照\end{center}\end{minipage}\par
+\par\medskip\noindent\begin{minipage}{\linewidth}{\bfseries 朱正泽　计算机学院　2024级　20240625　计卓02班}\par 训练和评测集中在我的电脑上运行。做最后一轮深度过滤实验时，我在每个场景固定模型、截断参数和评价种子，只改变进入融合的深度。三个场景中，从重建表面到真值的距离都变小了，反过来算却都变大了。这次结果让我认识到，过滤后的表面可以更准，同时也可能漏掉一部分物体。把控制组、候选组和采用条件一起归档，队友才能复核我们为什么保留原流程。\begin{center}\includegraphics[width=.48\linewidth,height=4.6cm,keepaspectratio]{member108.jpg}\\朱正泽个人风采照\end{center}\end{minipage}\par
 \clearpage
-\par\bigskip{\bfseries 孙浩成　计算机学院　2024级　20240221　信息安全02班}\par 我参与了历史评价记录的核对。整理场景表时，先要确认同一个场景是否同时有基线和候选结果，再计算差值。十五个场景里有四个缺少基线，所以最终进入均值的是十一组。我也理解了为什么要在表下注明三个场景参与过配方选择：这些信息会直接影响读者怎样理解平均值。\begin{center}\includegraphics[width=.48\linewidth,height=5.4cm,keepaspectratio]{member111.jpg}\\孙浩成个人风采照\end{center}
-\par\bigskip{\bfseries 黄宜恒　计算机学院　2024级　20241354　计科04班}\par 我主要协助整理已有网格的对照图。把两种结果并排展示时，需要标清左右各是哪种方法，并让两边使用相同视角。整理 scan63 的图注时，我注意到整体误差下降，两项分指标却向不同方向变化。单张图片适合帮助读者看清模型的形态，具体误差仍要对照评价记录来解释。\begin{center}\includegraphics[width=.48\linewidth,height=5.4cm,keepaspectratio]{member114.jpg}\\黄宜恒个人风采照\end{center}
-\clearpage\begin{center}{\zihao{3}\bfseries 项目作品展示}\end{center}
-\begin{center}\includegraphics[width=.90\linewidth]{scan83_same_view}\\图1　DTU scan83 的网格重建作品。同视角下左为原始 G-GS，右为既有配方，两方向几何误差均降低。\end{center}
-\begin{center}\includegraphics[width=.90\linewidth]{scan55_same_view}\\图2　DTU scan55 的网格重建作品。该场景的总体误差上升约0.00359 mm，作为退化案例保留。\end{center}
+\par\medskip\noindent\begin{minipage}{\linewidth}{\bfseries 孙浩成　计算机学院　2024级　20240221　信息安全02班}\par 我参与了历史评价记录的核对。整理场景表时，先要确认同一个场景是否同时有基线和候选结果，再计算差值。十五个场景里有四个缺少基线，所以最终进入均值的是十一组。我也理解了为什么要在表下注明三个场景参与过配方选择：这些信息会直接影响读者怎样理解平均值。\begin{center}\includegraphics[width=.48\linewidth,height=4.6cm,keepaspectratio]{member111.jpg}\\孙浩成个人风采照\end{center}\end{minipage}\par
+\par\medskip\noindent\begin{minipage}{\linewidth}{\bfseries 黄宜恒　计算机学院　2024级　20241354　计科04班}\par 我主要协助整理已有网格的对照图。把两种结果并排展示时，需要标清左右各是哪种方法，并让两边使用相同视角。整理 scan63 的图注时，我注意到整体误差下降，两项分指标却向不同方向变化。单张图片适合帮助读者看清模型的形态，具体误差仍要对照评价记录来解释。\begin{center}\includegraphics[width=.48\linewidth,height=4.6cm,keepaspectratio]{member114.jpg}\\黄宜恒个人风采照\end{center}\end{minipage}\par
+\clearpage\markboth{项目作品展示}{项目作品展示}\begin{center}{\zihao{3}\bfseries 项目作品展示}\end{center}
+\begin{center}
+\begin{minipage}{.94\linewidth}
+\centering
+\includegraphics[width=\linewidth,height=6.3cm,keepaspectratio]{scan83_0008_work}\\
+图1\quad DTU scan83 蓝精灵。同一视角下，参考照片便于观察帽沿、胡须与面部轮廓。两侧网格采用同一相机、光照与裁剪，全场景总体误差下降约 $0.08484$ mm。
+\end{minipage}
+\end{center}
+\begin{center}
+\begin{minipage}{.94\linewidth}
+\centering
+\includegraphics[width=\linewidth,height=6.3cm,keepaspectratio]{scan24_0008_work}\\
+图2\quad DTU scan24 建筑模型。中、右两列使用同一训练模型的深度，分别采用八体素和四体素截断。可对照台阶状山墙、屋檐和圆塔，右图墙缘也出现少量断点。图内为归档全场景差值。四体素网格的重建到参考距离下降，覆盖方向距离略升。
+\end{minipage}
+\end{center}
