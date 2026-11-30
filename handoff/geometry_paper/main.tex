@@ -66,11 +66,11 @@
 \captionsetup[table]{skip=5pt}
 \renewcommand{\arraystretch}{1.15}
 \begin{abstract}
-从多视角照片提取三维网格时，表面位置误差和缺面都会影响重建的可用性。本文考察训练监督与深度融合如何影响这两类误差，在基于几何的高斯泼溅（GGS）框架中保留多视角监督、移除深度法向项，并在网格提取时采用四体素截断。三个选参场景固定各自的训练模型，将截断距离从八个体素缩到四个，DTU 平均总体误差从 0.40358 降至 0.38324 mm。继续用跨视角匹配筛除深度时，另一组同模型配对的平均总体误差从 0.38414 升至 0.38867 mm，三个场景的覆盖方向均退化。相对原始 GGS，整套方法在十一组历史配对中有十组改善，平均总体误差从 0.52673 降至 0.49717 mm。四组同种子补测中仅一组改善，平均总体误差从 0.33830 升至 0.34249 mm。展示时只在同一模型上追加一组定向补片：先用局部八体素表面，再补十二体素候选。蓝精灵场景 scan83 的指定脸部在 950 与 1900 像素宽采样下，有基线表面支持的透空从 207/779 减至 17/29，总体误差从 0.957235 升至 1.001214 mm。该补片因此只作可选展示，默认仍输出四体素主网格。
+从多视角照片提取三维网格时，表面位置误差和缺面都会影响重建的可用性。本文考察训练监督与深度融合如何影响这两类误差，在基于几何的高斯泼溅（GGS）框架中保留多视角监督、移除深度法向项，并在网格提取时采用四体素截断。三个选参场景固定各自的训练模型，将截断距离从八个体素缩到四个，DTU 平均总体误差从 0.40358 降至 0.38324 mm。继续用跨视角匹配筛除深度时，另一组同模型配对的平均总体误差从 0.38414 升至 0.38867 mm，三个场景的覆盖方向均退化。相对原始 GGS，整套方法在十一组历史配对中有十组改善，平均总体误差从 0.52673 降至 0.49717 mm。四组同种子补测中仅一组改善，平均总体误差从 0.33830 升至 0.34249 mm。展示补洞从定向补片继续做封闭微孔和鼻缘后层，并补上鼻部最后两处。该最终网格的总体误差为 1.001048 mm，高于四体素主网格的 0.957235 mm，因此只作可选展示。最后一步使鼻部封闭透空在 950、2375、2850 三档降为 0，3325 档由 32 降为 6。
 \end{abstract}
 \noindent\textbf{关键词}\quad 三维高斯泼溅；表面重建；多视角一致性；截断符号距离场；DTU
 
-\par\medskip\noindent\textbf{Abstract}\quad Extracting usable meshes from multi-view images requires accurate surface placement and sufficient coverage. We study how training supervision and depth fusion affect these two objectives. Narrow-Band Fusion GGS retains multi-view supervision, removes the depth-normal term, and uses four-voxel truncation for mesh extraction. With the Gaussian models held fixed across extraction settings, reducing truncation from eight to four voxels lowered the mean overall DTU error from 0.40358 to 0.38324 mm across three scenes used for parameter selection. In a separate paired test, filtering depth by cross-view matching increased the mean error from 0.38414 to 0.38867 mm and worsened the reference-to-reconstruction distance in all three scenes. The full configuration improved ten of eleven historical pairs, reducing mean error from 0.52673 to 0.49717 mm. In four additional fixed-seed comparisons against rebuilt baselines, one scene improved and the mean increased from 0.33830 to 0.34249 mm. For display, one optional patch on the same model adds an eight-voxel local surface and then twelve-voxel candidate faces. In a specified face region of scan83, baseline-supported missing samples fell from 207/779 to 17/29 at 950- and 1900-pixel widths, while overall error rose from 0.957235 to 1.001214 mm. The four-voxel mesh remains the default output.
+\par\medskip\noindent\textbf{Abstract}\quad Extracting usable meshes from multi-view images requires accurate surface placement and sufficient coverage. We study how training supervision and depth fusion affect these two objectives. Narrow-Band Fusion GGS retains multi-view supervision, removes the depth-normal term, and uses four-voxel truncation for mesh extraction. With the Gaussian models held fixed across extraction settings, reducing truncation from eight to four voxels lowered the mean overall DTU error from 0.40358 to 0.38324 mm across three scenes used for parameter selection. In a separate paired test, filtering depth by cross-view matching increased the mean error from 0.38414 to 0.38867 mm and worsened the reference-to-reconstruction distance in all three scenes. The full configuration improved ten of eleven historical pairs, reducing mean error from 0.52673 to 0.49717 mm. In four additional fixed-seed comparisons against rebuilt baselines, one scene improved and the mean increased from 0.33830 to 0.34249 mm. For display, the optional repair continues past the directed patch with enclosed-gap patches, a rear nose-rim layer, and two final nose patches. That final mesh has an overall error of 1.001048 mm, above the four-voxel mesh at 0.957235 mm, so the four-voxel mesh remains the default. The last step removes the enclosed nose gaps at the 950-, 2375-, and 2850-pixel checks and lowers the 3325-pixel count from 32 to 6.
 \par\noindent\textbf{Keywords}\quad Gaussian splatting; surface reconstruction; depth fusion; geometric evaluation
 \section{引言}
 从多视角照片恢复物体的三维表面，可为数字化展示和后续几何处理提供可编辑的网格。用于这类任务时，重建既要把表面放在正确的位置，也要尽可能覆盖实际可观测的区域。例如，墙面位置偏移会影响尺寸判断，屋檐缺面会让轮廓在换视角时断开。三维高斯泼溅（3DGS）通过投影和合成高斯基元生成新视角图像\cite{gs}。从这些基元进一步提取网格，还需要确定各像素看到的表面深度，并把多视角观测融合到同一个三维表面上。
@@ -207,14 +207,14 @@ $\lambda_{\mathrm{dn}}$ 是深度法向项的权重，项目的 GGS 基线取 $0
 \draw[flow] (primary.south) -- (choose.north);
 \node[meshblock,text width=4.73cm,font=\footnotesize\setstretch{1.05}]
   (patch) at (11.30,5.50)
-  {\textbf{定向补片}\\同一模型、同一批中值深度\\八体素后再加十二体素};
+  {\textbf{展示补片}\\微孔与鼻缘后层之后\\补上鼻部最后两处};
 \draw[flow] (choose.east) -- node[above,font=\footnotesize] {是} (patch.west);
 \node[meshblock,text width=7.0cm] (finalmesh) at (4.97,2.46)
   {\textbf{输出：三角网格}};
 \draw[flow] (choose.south) -- node[left,font=\footnotesize] {否（默认）} (finalmesh.north);
 \draw[flow,rounded corners=4pt] (patch.south) |- (finalmesh.east);
 \end{tikzpicture}
-\caption{窄带融合 GGS 的重建流程。相机标定和稀疏重建提供训练输入，几何推理使用训练后的高斯检查点和相机内外参。方案默认输出四体素主网格。可选分支只追加八体素后再加十二体素的定向补片，两路汇入同一输出节点。流程组织参考 3DGS 的稀疏点初始化、GGS 的深度渲染，以及 2DGS 将模型优化与网格提取分开描述的方式\cite{gs,gggs,twod}。}
+\caption{窄带融合 GGS 的重建流程。相机标定和稀疏重建提供训练输入，几何推理使用训练后的高斯检查点和相机内外参。方案默认输出四体素主网格。可选分支在定向补片之后继续做微孔、鼻缘后层和最后两处，图中展示最后一步，两路汇入同一输出节点。流程组织参考 3DGS 的稀疏点初始化、GGS 的深度渲染，以及 2DGS 将模型优化与网格提取分开描述的方式\cite{gs,gggs,twod}。}
 \label{fig:method-flow}
 \end{figure}
 
@@ -274,7 +274,7 @@ $\lambda_{\mathrm{dn}}$ 是深度法向项的权重，项目的 GGS 基线取 $0
 \]
 若删掉的点比保留点偏得更远，则精度方向的均值下降。另一方面，对任一 $s\in S$，有 $d(s,K)\ge d(s,R)$，因为最近邻搜索的候选集变小。删去某点同时移除了附近真值点唯一最近的支撑时，该真值点的反向距离严格增加。这里固定参与平均的参考点和采样点。若 $\bar d_B>\bar d_K$ 且反向平均距离的增量大于正向平均距离的降幅，由 $E$ 的定义立即得到总体误差上升。这一推论解释了图~\ref{fig:dist} 的箭头。实际 TSDF 会重建零等值面，DTU 还会重新采样并筛点，因此真实变化的方向与幅度均由实验判定。
 
-下文先在三个选参场景分开检验训练监督与融合尺度，再比较整套方法在两批 DTU 场景上的表现，接着用同一模型检验融合端删除深度的代价，并在蓝精灵场景检查定向补片对指定脸部露白的影响。
+下文先在三个选参场景分开检验训练监督与融合尺度，再比较整套方法在两批 DTU 场景上的表现，接着用同一模型检验融合端删除深度的代价，并在蓝精灵场景检查最终展示补片对鼻部露白的影响。
 
 \section{哪些改动降低了网格误差？}\label{sec:mesh-ablation}
 在 scan24、105 和 122，我们分别比较两类训练改动。第一类在基线上加入不透明度占据项、深度边界项或两者的组合，检验强调图像边缘能否改善网格；各项定义见补充分析。第二类关闭深度法向项，并在训练完成后用同一模型比较两档截断距离。
@@ -363,37 +363,46 @@ scan122 overall & $+0.000500$ & $+0.011076$ & 未过\\\bottomrule\end{tabular}\e
 
 取舍应随交付用途变化。对于实物记录和几何测量，未观测区域宜标为未知，测量所需的关键表面则应通过补拍取得观测。数字文化遗产可视化也要求说明重建中推测成分及其不确定性\cite{londoncharter}。对于重视连续外观的展示，可以修复可见小缺口，并注明补片的插值性质。对于需要封闭实体的增材制造流程，闭合性属于交付条件，还须检查功能部位与设计公差\cite{netfabb}。同一个开口在不同任务中可能是缺面、实物结构或测量范围之外的区域，需结合观测判断。
 
-本文保留四体素结果作为主重建输出。指定脸部的露白可用下一节的定向补片减轻。该补片会提高总体误差，因此不替代主网格。
+本文保留四体素结果作为主重建输出。指定视角的鼻部露白可用下一节的最终补片减轻。该补片会提高总体误差，因此不替代主网格。
 
-\subsection{同一模型上的定向补片}\label{sec:local-repair}
-四体素主融合优先保障几何精度。展示若要减轻蓝精灵指定脸部的露白，本文只采用对照图中间一列的原定向补片。它使用同一份三万步窄带模型：在四体素主网格之外，用同一批 64 张中值深度先取局部八体素表面，再追加十二体素候选面。提取期间不重新训练。原始 GGS 只用于对照，并统计哪些采样位置本应有表面。其后的微孔追加、鼻缘后层和手工定点补片不纳入本文。
+\subsection{同一模型上的展示补片}\label{sec:local-repair}
+四体素主融合优先保障几何精度。展示用的补片仍来自同一份三万步窄带模型和同一批 64 张中值深度，提取期间不重新训练。八体素后再加十二体素的定向补片只是中间网格：950 与 1900 像素宽的脸部透空从 207/779 降到 17/29，总体误差从 0.957235 升到 1.001214 mm。整块缝合能闭合一部分边界环，但对脸上剩余露白帮助很小，不进入展示网格。展示网格在这张中间网格之后再做三步。
+
+第一步只补四周封闭的小缺口。能盖住整组的局部八或十二体素面优先；没有候选时，沿孔缘在同一深度层延伸。2850、1900、950 三档共增加 82 个三角面。脸部透空在 950 像素宽由 17 降到 8，1900 由 29 降到 24，四档都没有新增透空。总体误差变为 1.001024 mm。
+
+第二步处理鼻侧细缝。孔缘前后两层相差约 15 到 19 个体素，单平面会把两层混在一起。只在鼻部框内用后层估计延伸面，并要求补片留在前层后方。采用 0.2 像素重叠和三档采样，增加 256 个三角面。1900 像素宽下，鼻部有基线支持的透空由 10 降为 0，投影封闭透空由 31 降为 0。总体误差变为 1.000963 mm。这一步不作为几何精度提升。
+
+第三步补相机 0000 上仍能看见的鼻部上缘和左缘。两处各用一块紧贴后层可见表面的连续补片，共 64 个三角面，约 0.82 秒。这是展示用的最终网格。鼻部投影封闭透空在 950、2375、2850 三档由 3、8、3 降为 0，3325 档由 32 降为 6。原有前景鼻部的深度变化不超过四分之一体素。补片尚未与主体焊接。种子 0 下，总体误差为 1.001048 mm，重建到参考距离为 0.714434 mm，参考到重建距离为 1.287662 mm。侧视 0008 和 0016 只分别多覆盖 1 个和 0 个采样。
 
 \begin{figure}[!tbp]
 \centering
-\includegraphics[width=\linewidth,height=.28\textheight,keepaspectratio]{scan83_directed_patch}
-\caption{scan83 相机 0000 的面部对照。左为原始 GGS，右为八体素后再加十二体素的定向补片。鼻侧仍可见少量露白。}
-\label{fig:scan83-directed-patch}
+\includegraphics[width=\linewidth,height=.28\textheight,keepaspectratio]{scan83_final_patch}
+\caption{scan83 相机 0000 的鼻部对照。左为原始 GGS，右为补完最后两处后的展示网格。右图鼻缘的白点已经补上。}
+\label{fig:scan83-final-patch}
 \par\medskip
 \begin{minipage}{\linewidth}
 \centering\small
-\captionof{table}{scan83 同模型定向补片。透空采样为同一脸部检查区域内、基线有表面而当前网格没有射线交点的位置，斜线两侧分别是 950 与 1900 像素宽。DTU 评价种子为 0。}
+\captionof{table}{scan83 同一模型上的补片顺序。总体误差单位为毫米，DTU 评价种子为 0。前两行是中间网格，最后一行是图~\ref{fig:scan83-final-patch} 的右栏。}
 \label{tab:scan83-local-repair}
-\begin{tabular}{lrr}
+\begin{tabular}{lr}
 \toprule
-方案 & 透空采样（950 / 1900） & 总体误差（mm）\\
+阶段 & 总体误差\\
 \midrule
-四体素主网格 & 207 / 779 & 0.957235\\
-原定向补片 & 17 / 29 & 1.001214\\
+四体素主网格 & 0.957235\\
+定向补片 & 1.001214\\
+加封闭微孔补片 & 1.001024\\
+加鼻缘后层 & 1.000963\\
+补最后两处 & 1.001048\\
 \bottomrule
 \end{tabular}
 \end{minipage}
 \end{figure}
 
-定向补片的重建到参考距离为 0.715540 mm，参考到重建距离为 1.286887 mm。总体误差高于四体素主网格，所以测量和主结果仍采用四体素网格。表中的计数是给定相机和采样宽度下的射线采样，不能换算成三维孔洞数量。图~\ref{fig:scan83-directed-patch} 中，鼻侧少量露白仍然可见。
+表~\ref{tab:scan83-local-repair} 的每一行都高于四体素主网格，所以测量和主结果仍用四体素网格。透空计数随检查框和采样宽度变化，不能换算成三维孔洞数量。图~\ref{fig:scan83-final-patch} 只比较原始 GGS 和最终展示网格。
 
 \FloatBarrier
 \section{结论}
-两项保持模型参数相同的对照实验分别检验了融合中的两个选择。保持输入深度不变，将截断带从八个体素缩至四个，三个选参场景的总体误差均下降，平均由 0.403581 降至 0.383244 mm，降幅为 0.020337 mm。在四体素配置上进一步按跨视角匹配结果删除深度，三个选参场景的重建到真值距离仍然下降，真值到重建距离却全部上升，平均总体误差由 0.384140 升至 0.388672 mm，增幅为 0.004532 mm。因此，窄带融合 GGS 将跨视角一致性用于训练监督，并采用四体素截断缩窄线性更新区间，保留通过常规有效性检查的深度。双向距离描述的是表面精度与覆盖程度；判断误差是否集中在轮廓或孔洞附近，还需要按区域定位误差。\par 十一组历史配对给出了整套配置的表现：十组改善、一组退化，平均总体误差由 0.526733 降至 0.497168 mm，降幅为 0.029565 mm。四组固定种子补测中仅一组改善，平均总体误差由 0.33830 升至 0.34249 mm，说明整套配置的几何收益随场景而变。整套配置比较同时改变了训练和提取设置，单项改动的贡献以各自的配对消融为依据。采用相同训练模型时，三组最终网格文件均缩小，时间收益较小。现有结果支持在这些场景上采用四体素截断。同模型的定向补片能把 scan83 指定脸部在 950 与 1900 像素宽下的透空采样从 207/779 减到 17/29，但总体误差由 0.957235 升至 1.001214 mm，因此只作可选展示。跨独立训练种子的稳定性及最终配方在新视角上的画质收益仍需同配方配对验证。
+两项保持模型参数相同的对照实验分别检验了融合中的两个选择。保持输入深度不变，将截断带从八个体素缩至四个，三个选参场景的总体误差均下降，平均由 0.403581 降至 0.383244 mm，降幅为 0.020337 mm。在四体素配置上进一步按跨视角匹配结果删除深度，三个选参场景的重建到真值距离仍然下降，真值到重建距离却全部上升，平均总体误差由 0.384140 升至 0.388672 mm，增幅为 0.004532 mm。因此，窄带融合 GGS 将跨视角一致性用于训练监督，并采用四体素截断缩窄线性更新区间，保留通过常规有效性检查的深度。双向距离描述的是表面精度与覆盖程度；判断误差是否集中在轮廓或孔洞附近，还需要按区域定位误差。\par 十一组历史配对给出了整套配置的表现：十组改善、一组退化，平均总体误差由 0.526733 降至 0.497168 mm，降幅为 0.029565 mm。四组固定种子补测中仅一组改善，平均总体误差由 0.33830 升至 0.34249 mm，说明整套配置的几何收益随场景而变。整套配置比较同时改变了训练和提取设置，单项改动的贡献以各自的配对消融为依据。采用相同训练模型时，三组最终网格文件均缩小，时间收益较小。现有结果支持在这些场景上采用四体素截断。同模型的展示补片在定向补片之后继续做封闭微孔、鼻缘后层和鼻部最后两处。最终网格的总体误差为 1.001048 mm，高于四体素主网格的 0.957235 mm，因此只作可选展示。跨独立训练种子的稳定性及最终配方在新视角上的画质收益仍需同配方配对验证。
 
 \section*{补充分析}
 \markboth{补充分析}{补充分析}
