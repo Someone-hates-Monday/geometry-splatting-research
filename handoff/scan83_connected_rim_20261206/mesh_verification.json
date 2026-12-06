@@ -1,0 +1,43 @@
+{
+  "unchanged_original_vertices_and_faces": true,
+  "targets": [
+    {
+      "target": "upper",
+      "shared_edges_with_exactly_two_incident_faces": 11,
+      "new_patch_edge_connected_components": 1,
+      "target_center": {
+        "2850": {
+          "before_hit": false,
+          "after_hits_this_patch": true
+        },
+        "3325": {
+          "before_hit": false,
+          "after_hits_this_patch": true
+        },
+        "3800": {
+          "before_hit": false,
+          "after_hits_this_patch": true
+        }
+      }
+    },
+    {
+      "target": "left",
+      "shared_edges_with_exactly_two_incident_faces": 25,
+      "new_patch_edge_connected_components": 1,
+      "target_center": {
+        "2850": {
+          "before_hit": false,
+          "after_hits_this_patch": true
+        },
+        "3325": {
+          "before_hit": false,
+          "after_hits_this_patch": true
+        },
+        "3800": {
+          "before_hit": false,
+          "after_hits_this_patch": true
+        }
+      }
+    }
+  ]
+}

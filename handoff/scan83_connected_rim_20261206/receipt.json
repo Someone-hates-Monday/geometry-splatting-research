@@ -1,0 +1,118 @@
+{
+  "input": "/opt/geometry-compare-assets/unified_geometry_gs/output_compare/ggs_pipeline/scan83/recon_post.ply",
+  "input_sha256": "289237b937ecf5a3b8e04ef89a776e8e30158d3a9f18ddf655bd94aa54509719",
+  "open3d": "0.20.0",
+  "camera_sha256": "491e0af19b6e68b277ddcb2c4a4b5b9c7eea8e78b636ef995d2197f7e25f677e",
+  "vertex_count": [
+    413261,
+    413295
+  ],
+  "face_count": [
+    801112,
+    801180
+  ],
+  "open_edges": [
+    31628,
+    31628
+  ],
+  "targets": [
+    {
+      "target": "upper",
+      "status": "connected_extension",
+      "shared_rim_edges": 11,
+      "new_open_edges": 11,
+      "new_faces": 20,
+      "target_to_old_rim_950_px": 2.5862631389653488,
+      "target_roi_2850": {
+        "new_hits": 114,
+        "lost_hits": 0,
+        "moved_more_than_quarter_voxel": 0
+      },
+      "center_depth_after_2850": 2.5040171146392822,
+      "rim_vertex_ids": [
+        402228,
+        402234,
+        402474,
+        402483,
+        402488,
+        402260,
+        402256,
+        402286,
+        402289,
+        402320,
+        402314,
+        402309
+      ]
+    },
+    {
+      "target": "left",
+      "status": "connected_extension",
+      "shared_rim_edges": 25,
+      "new_open_edges": 25,
+      "new_faces": 48,
+      "target_to_old_rim_950_px": 2.8605043894470175,
+      "target_roi_2850": {
+        "new_hits": 200,
+        "lost_hits": 0,
+        "moved_more_than_quarter_voxel": 0
+      },
+      "center_depth_after_2850": 2.4842450618743896,
+      "rim_vertex_ids": [
+        2210,
+        1654,
+        1672,
+        1688,
+        1729,
+        2237,
+        2247,
+        2332,
+        2981,
+        2991,
+        3029,
+        3137,
+        3145,
+        3156,
+        3752,
+        3777,
+        3200,
+        3812,
+        3832,
+        3840,
+        265329,
+        265393,
+        265429,
+        267219,
+        267237,
+        267267
+      ]
+    }
+  ],
+  "full_view_checks": {
+    "0000/950": {
+      "new_hits": 39,
+      "lost_hits": 0,
+      "moved_more_than_quarter_voxel": 0
+    },
+    "0000/2375": {
+      "new_hits": 246,
+      "lost_hits": 0,
+      "moved_more_than_quarter_voxel": 0
+    },
+    "0000/3325": {
+      "new_hits": 487,
+      "lost_hits": 0,
+      "moved_more_than_quarter_voxel": 0
+    },
+    "0008/950": {
+      "new_hits": 6,
+      "lost_hits": 0,
+      "moved_more_than_quarter_voxel": 0
+    },
+    "0016/950": {
+      "new_hits": 0,
+      "lost_hits": 0,
+      "moved_more_than_quarter_voxel": 0
+    }
+  },
+  "output_sha256": "8145fa52dc16a19457f00a8ee1a9bc6a19d6b5cbeef7ae32b6259a8e342a3ab0"
+}
