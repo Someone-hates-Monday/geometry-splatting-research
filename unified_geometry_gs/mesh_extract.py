@@ -169,6 +169,7 @@ def extract_mesh(
     repair_fallback_band: float | None = None,
     repair_view_halo_blocks: int = 1,
     repair_save_donors: bool = False,
+    stage_visuals: bool = False,
 ):
     if repair_view is not None and not (
         repair_region and repair_box is not None and len(repair_box) == 4
@@ -295,7 +296,12 @@ def extract_mesh(
         device=o3d_device,
     )
     observations = []
-    for color, depth, viewpoint_cam in zip(color_list, depth_list, viewpoint_cam_list):
+    total_views = len(viewpoint_cam_list)
+    milestones = {max(1, total_views // 4), max(1, total_views // 2)} - {total_views}
+    if stage_visuals:
+        stage_dir = os.path.join(out_dir, "fusion_stages")
+        os.makedirs(stage_dir, exist_ok=False)
+    for count, (color, depth, viewpoint_cam) in enumerate(zip(color_list, depth_list, viewpoint_cam_list), 1):
         depth = o3d.t.geometry.Image(np.ascontiguousarray(depth))
         depth = depth.to(o3d_device)
         color = o3d.t.geometry.Image(color)
@@ -321,6 +327,15 @@ def extract_mesh(
             float(depth_max),
             float(trunc_voxel_multiplier),
         )
+
+        if stage_visuals and count in milestones:
+            partial = vbg.extract_triangle_mesh().to_legacy()
+            if len(partial.triangles):
+                partial.compute_vertex_normals()
+                path = os.path.join(stage_dir, f"views_{count:04d}_of_{total_views:04d}.ply")
+                if not o3d.io.write_triangle_mesh(path, partial):
+                    raise OSError(path)
+            del partial
 
     mesh = vbg.extract_triangle_mesh()
     mesh_legacy = mesh.to_legacy()
@@ -398,6 +413,7 @@ if __name__ == "__main__":
     model = ModelParams(parser, sentinel=True)
     pipeline = PipelineParams(parser)
     parser.add_argument("--iteration", default=-1, type=int)
+    parser.add_argument("--stage_visuals", action="store_true", help="Save partial TSDF meshes at one quarter and half of the input views.")
     parser.add_argument("--num_cluster", default=1, type=int)
     parser.add_argument("--voxel_size", type=float, default=0.002)
     parser.add_argument("--depth_scale", type=float, default=1.0)
@@ -466,4 +482,5 @@ if __name__ == "__main__":
             repair_fallback_band=getattr(args, "repair_fallback_band", None),
             repair_view_halo_blocks=args.repair_view_halo_blocks,
             repair_save_donors=args.repair_save_donors,
+            stage_visuals=args.stage_visuals,
         )

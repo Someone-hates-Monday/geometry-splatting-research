@@ -1,0 +1,9 @@
+{
+  "iteration": 7000,
+  "camera": "0000",
+  "gaussians": 178665,
+  "depth_display_percentiles_2_98": [
+    2.4452864933013916,
+    3.662095279693602
+  ]
+}

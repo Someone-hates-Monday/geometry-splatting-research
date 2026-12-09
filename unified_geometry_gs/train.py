@@ -158,6 +158,7 @@ def training(
     checkpoint_iterations,
     checkpoint,
     debug_from,
+    stage_visuals=False,
 ):
     first_iter = 0
     tb_writer = prepare_output_and_logger(dataset)
@@ -184,6 +185,11 @@ def training(
         gaussians.reset_3D_filter()
     else:
         gaussians.compute_3D_filter(cameras=trainCameras)
+
+    if stage_visuals:
+        from stage_visuals import capture
+        stage_dir = os.path.join(dataset.model_path, "stage_visuals")
+        capture(stage_dir, first_iter, trainCameras, gaussians, pipe, background, kernel_size)
 
     if opt.lambda_multi_view_ncc > 0 or opt.lambda_multi_view_geo > 0:
         patchmatch = PatchMatch(
@@ -749,6 +755,8 @@ def training(
             if iteration in saving_iterations:
                 print("\n[ITER {}] Saving Gaussians".format(iteration))
                 scene.save(iteration)
+                if stage_visuals:
+                    capture(stage_dir, iteration, trainCameras, gaussians, pipe, background, kernel_size)
 
             # Densification
             if iteration < opt.densify_until_iter:
@@ -948,6 +956,7 @@ if __name__ == "__main__":
     parser.add_argument("--detect_anomaly", action="store_true", default=False)
     parser.add_argument("--test_iterations", nargs="+", type=int, default=[7000, 30000])
     parser.add_argument("--save_iterations", nargs="+", type=int, default=[7000, 30000])
+    parser.add_argument("--stage_visuals", action="store_true", help="Export fixed-camera RGB, opacity, depth and normals at initialization and every save.")
     parser.add_argument("--quiet", action="store_true")
     # Dense by default so soft-stop waits at most ~1k iters for a resume point.
     parser.add_argument(
@@ -977,6 +986,7 @@ if __name__ == "__main__":
         checkpoint_iterations=args.checkpoint_iterations,
         checkpoint=args.start_checkpoint,
         debug_from=args.debug_from,
+        stage_visuals=args.stage_visuals,
     )
 
     # All done
